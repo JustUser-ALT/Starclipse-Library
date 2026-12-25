@@ -491,7 +491,7 @@ function Starclipse:AddTab(options)
 
     local navButton = make("TextButton", {
         Name = "Node_" .. tostring(index),
-        Size = UDim2.fromOffset(142, 34),
+        Size = UDim2.fromOffset(142, 44),
         BackgroundColor3 = self.Theme.SurfaceRaised,
         BorderSizePixel = 0,
         Text = "",
@@ -650,7 +650,7 @@ function SectionMethods:Toggle(options)
     local track = make("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -12, 0.5, 0),
-        Size = UDim2.fromOffset(52, 40),
+        Size = UDim2.fromOffset(52, 44),
         BackgroundColor3 = theme.Stroke,
         BorderSizePixel = 0,
         Text = "",
@@ -659,7 +659,7 @@ function SectionMethods:Toggle(options)
     round(track, 16)
 
     local knob = make("Frame", {
-        Position = UDim2.fromOffset(4, 10),
+        Position = UDim2.fromOffset(4, 12),
         Size = UDim2.fromOffset(20, 20),
         BackgroundColor3 = theme.Text,
         BorderSizePixel = 0,
@@ -670,7 +670,7 @@ function SectionMethods:Toggle(options)
     local function render()
         animate(track, 0.14, { BackgroundColor3 = value and theme.Accent or theme.Stroke })
         animate(knob, 0.14, {
-            Position = value and UDim2.fromOffset(28, 10) or UDim2.fromOffset(4, 10),
+            Position = value and UDim2.fromOffset(28, 12) or UDim2.fromOffset(4, 12),
         })
     end
     render()
@@ -707,8 +707,8 @@ function SectionMethods:Slider(options)
     valueText.TextXAlignment = Enum.TextXAlignment.Right
 
     local bar = make("TextButton", {
-        Position = UDim2.new(0, 12, 1, -22),
-        Size = UDim2.new(1, -24, 0, 8),
+        Position = UDim2.new(0, 12, 1, -30),
+        Size = UDim2.new(1, -24, 0, 24),
         BackgroundColor3 = theme.Stroke,
         BorderSizePixel = 0,
         Text = "",
@@ -717,7 +717,8 @@ function SectionMethods:Slider(options)
     round(bar, 6)
 
     local fill = make("Frame", {
-        Size = UDim2.new((value - minimum) / (maximum - minimum), 0, 1, 0),
+        Position = UDim2.fromOffset(0, 8),
+        Size = UDim2.new((value - minimum) / (maximum - minimum), 0, 0, 8),
         BackgroundColor3 = theme.Accent,
         BorderSizePixel = 0,
     }, bar)
@@ -729,7 +730,7 @@ function SectionMethods:Slider(options)
         local raw = math.clamp(tonumber(nextValue) or minimum, minimum, maximum)
         value = math.clamp(minimum + math.floor((raw - minimum) / step + 0.5) * step, minimum, maximum)
         value = math.floor(value * 1000 + 0.5) / 1000
-        fill.Size = UDim2.new((value - minimum) / (maximum - minimum), 0, 1, 0)
+        fill.Size = UDim2.new((value - minimum) / (maximum - minimum), 0, 0, 8)
         valueText.Text = tostring(value)
         if invoke then safeCallback(options.Callback, value) end
     end

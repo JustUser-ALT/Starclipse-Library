@@ -1,62 +1,65 @@
 # Starclipse UI
 
-A clean, self-contained Roblox UI library written in Luau.
+**Starclipse / ORBIT** is a mobile-first Roblox UI framework written in Luau. It replaces the conventional sidebar-and-window layout with a horizontal constellation navigator, a focused content stage, and a branded minimized capsule.
 
-## Design direction
+## Design principles
 
-Starclipse starts from a new visual system: a deep ink canvas, violet accent, compact top bar, left navigation rail, and spacious content pages. Controls use consistent spacing, restrained borders, and short transitions. No emoji or third-party UI framework is required.
+- **Mobile first:** on phones, the interface expands to almost the full viewport.
+- **Constellation navigation:** sections are arranged as horizontal nodes instead of a left sidebar.
+- **One responsive system:** desktop gains space without switching to a different navigation model.
+- **Touch-ready controls:** primary interactive targets are designed around 44 px hit areas.
+- **No generic floating launcher:** minimize turns the interface into a branded Starclipse capsule.
+- **No external UI framework required.**
 
 ## Runtime
 
 - Roblox LocalScript
-- Compatible executor environments where `gethui()` is available
+- Compatible executor environments where `gethui()` and `loadstring` are available
 - Luau
 
-## Quick start
+## Loadstring
 
 ```lua
-local Starclipse = loadstring(game:HttpGet("https://raw.githubusercontent.com/JustUser-ALT/Starclipse-Library/main/Starclipse.lua"))()
+local Starclipse = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/JustUser-ALT/Starclipse-Library/main/Starclipse.lua"
+))()
 
 local Window = Starclipse.new({
     Name = "Starclipse",
-    Subtitle = "CONTROL CENTER",
-    Size = UDim2.fromOffset(900, 590),
+    Subtitle = "CONTROL SPACE",
 })
 
-local General = Window:AddTab({
-    Title = "General",
-    Description = "Main controls and live settings.",
+local Home = Window:AddTab({
+    Title = "Home",
+    Description = "Your controls, in one place.",
 })
 
-local Actions = General:AddSection({
-    Title = "Quick actions",
-    Description = "Run common actions from one place.",
+local section = Home:AddSection({
+    Title = "Quick controls",
+    Description = "A compact group of actions and settings.",
 })
 
-Actions:Button({
+section:Button({
     Title = "Example action",
-    Description = "A short explanation of what this does.",
     ButtonText = "Execute",
     Callback = function()
         Window:Notify({
-            Title = "Action complete",
-            Content = "Your callback was executed.",
+            Title = "Starclipse",
+            Content = "The action was executed.",
         })
     end,
 })
 
-Actions:Toggle({
+section:Toggle({
     Title = "Enable feature",
-    Description = "A stateful switch with a callback.",
     Default = false,
     Callback = function(enabled)
         print("Enabled:", enabled)
     end,
 })
 
-Actions:Slider({
+section:Slider({
     Title = "Intensity",
-    Description = "Adjust a numeric value.",
     Min = 0,
     Max = 100,
     Default = 35,
@@ -66,7 +69,7 @@ Actions:Slider({
     end,
 })
 
-Actions:Dropdown({
+section:Dropdown({
     Title = "Mode",
     Options = { "Balanced", "Performance", "Quality" },
     Default = "Balanced",
@@ -75,33 +78,47 @@ Actions:Dropdown({
     end,
 })
 
-Actions:Input({
+section:Input({
     Title = "Player name",
-    Description = "Submit text when the field loses focus.",
     Placeholder = "Type here...",
-    Callback = function(text, enterPressed)
-        print(text, enterPressed)
+    Callback = function(value, enterPressed)
+        print(value, enterPressed)
     end,
 })
 ```
+
+## Navigation and window controls
+
+- The default desktop toggle key is `RightShift`.
+- On mobile, use the built-in minimize control. The window collapses into the branded capsule; tap it to restore the interface.
+- The close control destroys the interface and disconnects window-level listeners.
+- The interface detects phone-sized viewports and changes its geometry automatically.
 
 ## API
 
 | Method | Description |
 | --- | --- |
-| `Starclipse.new(options)` | Creates the window and ScreenGui. |
-| `Window:AddTab(options)` | Adds a page to the navigation rail. |
-| `Tab:AddSection(options)` | Adds a grouped panel to the current page. |
+| `Starclipse.new(options)` | Creates the responsive window. |
+| `Window:AddTab(options)` | Adds a node to the constellation navigation. |
+| `Tab:AddSection(options)` | Adds a content panel to the active space. |
 | `Section:Button(options)` | Action button with protected callback. |
 | `Section:Toggle(options)` | Toggle; returns `Get()` and `Set(value)`. |
 | `Section:Slider(options)` | Numeric slider; returns `Get()` and `Set(value)`. |
 | `Section:Dropdown(options)` | Selection menu; returns `Get()` and `Set(value)`. |
 | `Section:Input(options)` | Text input; returns the TextBox instance. |
-| `Window:Notify(options)` | Displays a timed toast notification. |
+| `Window:Notify(options)` | Displays a stacked notification. |
 | `Window:Destroy()` | Disconnects window-level listeners and removes the UI. |
 
-## Notes
+## Options
 
-- The default theme is exposed as `Starclipse.Theme`; pass a theme table to `Starclipse.new({ Theme = ... })` to override colors.
-- UI callbacks are protected with `pcall`; callback errors are sent to the Roblox output.
-- This is the first foundation release. The API and layout are intentionally small so the design system can evolve without inheriting the old library's structure.
+`Starclipse.new(options)` supports:
+
+- `Name` — header title.
+- `Subtitle` — short product descriptor.
+- `Size` — desktop base size; defaults to 960×680.
+- `Theme` — partial theme override.
+- `ToggleKey` — desktop visibility key; defaults to `Enum.KeyCode.RightShift`.
+
+## Quality status
+
+The redesign has been committed to the repository. It has **not yet been runtime-tested in Roblox Studio or on a phone**. The included `Test-Loadstring.lua` checks loading and API state, but device layout, executor compatibility, touch gestures, and dropdown clipping still need real-device QA.

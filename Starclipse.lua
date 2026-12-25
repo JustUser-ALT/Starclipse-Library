@@ -260,7 +260,7 @@ function Starclipse.new(options)
         BorderSizePixel = 0,
     }, root)
     self.Constellation = constellation
-    inset(constellation, 18, 18, 8, 8)
+    local constellationPadding = inset(constellation, 18, 18, 8, 8)
 
     local navCaption = textLabel(constellation, "NAVIGATE", 8, self.Theme.Muted, Enum.Font.GothamBold)
     navCaption.Size = UDim2.new(1, 0, 0, 12)
@@ -295,7 +295,7 @@ function Starclipse.new(options)
         Size = UDim2.new(1, 0, 0, 76),
         BackgroundTransparency = 1,
     }, stage)
-    inset(pageHeading, 22, 22, 12, 0)
+    local headingPadding = inset(pageHeading, 22, 22, 12, 0)
 
     self.PageTitle = textLabel(pageHeading, "Overview", 21, self.Theme.Text, Enum.Font.GothamBold)
     self.PageTitle.Size = UDim2.new(1, 0, 0, 28)
@@ -386,8 +386,18 @@ function Starclipse.new(options)
             pageHeading.Size = UDim2.new(1, 0, 0, 72)
             pageHost.Position = UDim2.fromOffset(0, 72)
             pageHost.Size = UDim2.new(1, 0, 1, -72)
-            inset(pageHeading, 16, 16, 10, 0)
-            inset(constellation, 15, 15, 7, 7)
+            headingPadding.PaddingLeft = UDim.new(0, 16)
+            headingPadding.PaddingRight = UDim.new(0, 16)
+            headingPadding.PaddingTop = UDim.new(0, 10)
+            constellationPadding.PaddingLeft = UDim.new(0, 15)
+            constellationPadding.PaddingRight = UDim.new(0, 15)
+            constellationPadding.PaddingTop = UDim.new(0, 7)
+            constellationPadding.PaddingBottom = UDim.new(0, 7)
+            for _, tab in ipairs(self.Tabs) do
+                tab.PagePadding.PaddingLeft = UDim.new(0, 12)
+                tab.PagePadding.PaddingRight = UDim.new(0, 12)
+                tab.PagePadding.PaddingBottom = UDim.new(0, 18)
+            end
             brand.Size = UDim2.fromOffset(150, 20)
             subtitle.Size = UDim2.fromOffset(150, 15)
             status.Visible = false
@@ -407,8 +417,18 @@ function Starclipse.new(options)
             pageHeading.Size = UDim2.new(1, 0, 0, 76)
             pageHost.Position = UDim2.fromOffset(0, 76)
             pageHost.Size = UDim2.new(1, 0, 1, -76)
-            inset(pageHeading, 22, 22, 12, 0)
-            inset(constellation, 18, 18, 8, 8)
+            headingPadding.PaddingLeft = UDim.new(0, 22)
+            headingPadding.PaddingRight = UDim.new(0, 22)
+            headingPadding.PaddingTop = UDim.new(0, 12)
+            constellationPadding.PaddingLeft = UDim.new(0, 18)
+            constellationPadding.PaddingRight = UDim.new(0, 18)
+            constellationPadding.PaddingTop = UDim.new(0, 8)
+            constellationPadding.PaddingBottom = UDim.new(0, 8)
+            for _, tab in ipairs(self.Tabs) do
+                tab.PagePadding.PaddingLeft = UDim.new(0, 18)
+                tab.PagePadding.PaddingRight = UDim.new(0, 18)
+                tab.PagePadding.PaddingBottom = UDim.new(0, 22)
+            end
             brand.Size = UDim2.fromOffset(230, 20)
             subtitle.Size = UDim2.fromOffset(250, 15)
             status.Visible = true
@@ -506,8 +526,8 @@ function Starclipse:AddTab(options)
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false,
     }, self.PageHost)
-    inset(page, 18, 18, 2, 22)
-    if self.IsMobile then inset(page, 12, 12, 2, 18) end
+    local pagePadding = inset(page, self.IsMobile and 12 or 18, self.IsMobile and 12 or 18, 2, self.IsMobile and 18 or 22)
+    tab.PagePadding = pagePadding
     listLayout(page, 12)
     tab.Page = page
 

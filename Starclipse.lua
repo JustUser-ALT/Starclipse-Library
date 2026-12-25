@@ -1,8 +1,8 @@
 --[[
-    STARCLIPSE UI
-    A fresh, self-contained Roblox UI library.
-    Runtime: Roblox LocalScript / compatible executor
-    API: Window, Tab, Section, Button, Toggle, Slider, Dropdown, Input, Notify
+    STARCLIPSE UI — ORBIT SYSTEM
+    Mobile-first Roblox interface framework.
+    Runtime: Roblox LocalScript / compatible executor environments.
+    API: Window, Tab, Section, Button, Toggle, Slider, Dropdown, Input, Notify.
 ]]
 
 local Starclipse = {}
@@ -13,44 +13,44 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
 
-local VERSION = "0.1.0"
-local THEME = {
-    Background = Color3.fromRGB(11, 12, 20),
-    Surface = Color3.fromRGB(17, 19, 31),
-    SurfaceRaised = Color3.fromRGB(23, 26, 42),
-    SurfaceHover = Color3.fromRGB(30, 34, 54),
-    Stroke = Color3.fromRGB(43, 47, 70),
-    Text = Color3.fromRGB(238, 240, 250),
-    Muted = Color3.fromRGB(139, 145, 169),
-    Accent = Color3.fromRGB(151, 119, 255),
-    AccentDeep = Color3.fromRGB(103, 78, 214),
-    Good = Color3.fromRGB(91, 207, 159),
-    Warning = Color3.fromRGB(245, 190, 96),
-    Bad = Color3.fromRGB(242, 111, 130),
+local VERSION = "0.2.0"
+
+local DEFAULT_THEME = {
+    Background = Color3.fromRGB(9, 10, 17),
+    Surface = Color3.fromRGB(15, 17, 28),
+    SurfaceRaised = Color3.fromRGB(22, 25, 39),
+    SurfaceHover = Color3.fromRGB(30, 34, 52),
+    Stroke = Color3.fromRGB(43, 48, 69),
+    Text = Color3.fromRGB(242, 243, 250),
+    Muted = Color3.fromRGB(143, 149, 171),
+    Accent = Color3.fromRGB(164, 135, 255),
+    AccentSoft = Color3.fromRGB(72, 58, 117),
+    Good = Color3.fromRGB(103, 216, 168),
+    Bad = Color3.fromRGB(245, 112, 132),
 }
 
-local function make(className, props, parent)
+local function make(className, properties, parent)
     local object = Instance.new(className)
-    for key, value in pairs(props or {}) do
+    for key, value in pairs(properties or {}) do
         object[key] = value
     end
     object.Parent = parent
     return object
 end
 
-local function corner(parent, radius)
-    return make("UICorner", { CornerRadius = UDim.new(0, radius or 10) }, parent)
+local function round(parent, radius)
+    return make("UICorner", { CornerRadius = UDim.new(0, radius or 12) }, parent)
 end
 
-local function stroke(parent, color, transparency)
+local function outline(parent, color, transparency)
     return make("UIStroke", {
-        Color = color or THEME.Stroke,
+        Color = color,
         Transparency = transparency or 0,
         Thickness = 1,
     }, parent)
 end
 
-local function padding(parent, left, right, top, bottom)
+local function inset(parent, left, right, top, bottom)
     return make("UIPadding", {
         PaddingLeft = UDim.new(0, left or 0),
         PaddingRight = UDim.new(0, right or 0),
@@ -59,45 +59,30 @@ local function padding(parent, left, right, top, bottom)
     }, parent)
 end
 
-local function label(parent, text, size, color, font)
+local function textLabel(parent, text, size, color, font)
     return make("TextLabel", {
         BackgroundTransparency = 1,
         Text = text or "",
-        TextColor3 = color or THEME.Text,
+        TextColor3 = color,
         TextSize = size or 13,
         Font = font or Enum.Font.Gotham,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Center,
-        AutomaticSize = Enum.AutomaticSize.None,
-    }, parent)
-end
-
-local function button(parent, text, height, background)
-    local item = make("TextButton", {
-        AutoButtonColor = false,
-        BackgroundColor3 = background or THEME.SurfaceRaised,
         BorderSizePixel = 0,
-        Size = UDim2.new(1, 0, 0, height or 38),
-        Text = text or "",
-        TextColor3 = THEME.Text,
-        TextSize = 12,
-        Font = Enum.Font.GothamMedium,
     }, parent)
-    corner(item, 9)
-    return item
 end
 
-local function tween(object, duration, properties)
-    local animation = TweenService:Create(
+local function animate(object, duration, properties)
+    local motion = TweenService:Create(
         object,
         TweenInfo.new(duration or 0.16, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
         properties
     )
-    animation:Play()
-    return animation
+    motion:Play()
+    return motion
 end
 
-local function resolveParent()
+local function getParent()
     if typeof(gethui) == "function" then
         local ok, result = pcall(gethui)
         if ok and result then return result end
@@ -112,44 +97,58 @@ local function resolveParent()
     return game:GetService("CoreGui")
 end
 
-local function addList(parent, gap)
+local function listLayout(parent, gap, direction)
     return make("UIListLayout", {
         Padding = UDim.new(0, gap or 8),
         SortOrder = Enum.SortOrder.LayoutOrder,
+        FillDirection = direction or Enum.FillDirection.Vertical,
     }, parent)
 end
 
-local function bindHover(target, normal, hovered)
-    target.MouseEnter:Connect(function()
-        tween(target, 0.14, { BackgroundColor3 = hovered })
-    end)
-    target.MouseLeave:Connect(function()
-        tween(target, 0.14, { BackgroundColor3 = normal })
-    end)
+local function safeCallback(callback, ...)
+    if type(callback) ~= "function" then return end
+    local ok, err = pcall(callback, ...)
+    if not ok then
+        warn("[Starclipse] Callback error:", err)
+    end
+end
+
+local function copyTheme(theme)
+    local result = {}
+    for key, value in pairs(DEFAULT_THEME) do
+        result[key] = value
+    end
+    for key, value in pairs(theme or {}) do
+        result[key] = value
+    end
+    return result
 end
 
 function Starclipse.new(options)
     options = options or {}
+
     local self = setmetatable({}, Starclipse)
     self.Name = options.Name or "Starclipse"
-    self.Subtitle = options.Subtitle or "INTERFACE FRAMEWORK"
-    self.Size = options.Size or UDim2.fromOffset(900, 590)
-    self.Theme = options.Theme or THEME
+    self.Subtitle = options.Subtitle or "A CONTROL SPACE"
+    self.Theme = copyTheme(options.Theme)
+    self.Size = options.Size or UDim2.fromOffset(960, 680)
     self.Tabs = {}
     self.Connections = {}
     self.Destroyed = false
     self.ActiveTab = nil
+    self.IsMobile = false
+    self.Minimized = false
 
     local gui = make("ScreenGui", {
         Name = "Starclipse_" .. HttpService:GenerateGUID(false):sub(1, 8),
         ResetOnSpawn = false,
         ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
         IgnoreGuiInset = true,
-    }, resolveParent())
+    }, getParent())
     self.Gui = gui
 
     local root = make("Frame", {
-        Name = "Root",
+        Name = "OrbitSurface",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
         Size = self.Size,
@@ -158,230 +157,338 @@ function Starclipse.new(options)
         ClipsDescendants = true,
     }, gui)
     self.Root = root
-    corner(root, 16)
-    stroke(root, self.Theme.Stroke, 0.12)
+    round(root, 20)
+    outline(root, self.Theme.Stroke, 0.12)
 
-    local scale = make("UIScale", { Scale = 1 }, root)
-    self.Scale = scale
+    local rootScale = make("UIScale", { Scale = 1 }, root)
+    self.Scale = rootScale
 
-    local top = make("Frame", {
-        Name = "Topbar",
+    -- Header / identity band
+    local header = make("Frame", {
+        Name = "Identity",
+        Size = UDim2.new(1, 0, 0, 68),
+        BackgroundColor3 = self.Theme.Surface,
+        BorderSizePixel = 0,
+    }, root)
+    self.Header = header
+    inset(header, 18, 14, 0, 0)
+
+    local mark = make("Frame", {
+        Name = "OrbitMark",
+        Position = UDim2.fromOffset(0, 16),
+        Size = UDim2.fromOffset(36, 36),
+        BackgroundColor3 = self.Theme.AccentSoft,
+        BorderSizePixel = 0,
+    }, header)
+    round(mark, 13)
+    local ring = make("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(18, 18),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+    }, mark)
+    round(ring, 20)
+    outline(ring, self.Theme.Accent, 0)
+    local core = make("Frame", {
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(5, 5),
+        BackgroundColor3 = self.Theme.Accent,
+        BorderSizePixel = 0,
+    }, mark)
+    round(core, 5)
+
+    local brand = textLabel(header, self.Name, 14, self.Theme.Text, Enum.Font.GothamBold)
+    brand.Position = UDim2.fromOffset(47, 13)
+    brand.Size = UDim2.fromOffset(230, 20)
+    local subtitle = textLabel(header, self.Subtitle, 9, self.Theme.Muted, Enum.Font.GothamMedium)
+    subtitle.Position = UDim2.fromOffset(48, 34)
+    subtitle.Size = UDim2.fromOffset(250, 15)
+
+    local status = make("Frame", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -92, 0.5, 0),
+        Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = self.Theme.Good,
+        BorderSizePixel = 0,
+    }, header)
+    round(status, 8)
+
+    local statusText = textLabel(header, "LIVE", 9, self.Theme.Muted, Enum.Font.GothamBold)
+    statusText.AnchorPoint = Vector2.new(1, 0.5)
+    statusText.Position = UDim2.new(1, -106, 0.5, 0)
+    statusText.Size = UDim2.fromOffset(38, 18)
+    statusText.TextXAlignment = Enum.TextXAlignment.Right
+
+    local minimize = make("TextButton", {
+        Name = "Minimize",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -48, 0.5, 0),
+        Size = UDim2.fromOffset(34, 34),
+        BackgroundColor3 = self.Theme.SurfaceRaised,
+        BorderSizePixel = 0,
+        Text = "—",
+        TextColor3 = self.Theme.Text,
+        TextSize = 17,
+        Font = Enum.Font.GothamMedium,
+        AutoButtonColor = false,
+    }, header)
+    round(minimize, 11)
+
+    local close = make("TextButton", {
+        Name = "Close",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -6, 0.5, 0),
+        Size = UDim2.fromOffset(34, 34),
+        BackgroundColor3 = self.Theme.SurfaceRaised,
+        BorderSizePixel = 0,
+        Text = "×",
+        TextColor3 = self.Theme.Muted,
+        TextSize = 20,
+        Font = Enum.Font.Gotham,
+        AutoButtonColor = false,
+    }, header)
+    round(close, 11)
+
+    -- Constellation navigation replaces the old sidebar.
+    local constellation = make("Frame", {
+        Name = "Constellation",
+        Position = UDim2.fromOffset(0, 68),
         Size = UDim2.new(1, 0, 0, 66),
         BackgroundColor3 = self.Theme.Surface,
         BorderSizePixel = 0,
     }, root)
-    self.Topbar = top
-    padding(top, 22, 20, 0, 0)
+    self.Constellation = constellation
+    inset(constellation, 18, 18, 8, 8)
 
-    local brandMark = make("Frame", {
-        Size = UDim2.fromOffset(34, 34),
-        Position = UDim2.fromOffset(0, 16),
-        BackgroundColor3 = self.Theme.Accent,
-        BorderSizePixel = 0,
-    }, top)
-    corner(brandMark, 11)
-    local mark = label(brandMark, "S", 18, Color3.new(1, 1, 1), Enum.Font.GothamBold)
-    mark.Size = UDim2.fromScale(1, 1)
-    mark.TextXAlignment = Enum.TextXAlignment.Center
+    local navCaption = textLabel(constellation, "NAVIGATE", 8, self.Theme.Muted, Enum.Font.GothamBold)
+    navCaption.Size = UDim2.new(1, 0, 0, 12)
 
-    local title = label(top, self.Name, 15, self.Theme.Text, Enum.Font.GothamBold)
-    title.Position = UDim2.fromOffset(46, 13)
-    title.Size = UDim2.fromOffset(220, 20)
-    local subtitle = label(top, self.Subtitle, 9, self.Theme.Muted, Enum.Font.GothamMedium)
-    subtitle.Position = UDim2.fromOffset(47, 34)
-    subtitle.Size = UDim2.fromOffset(260, 15)
-
-    local version = label(top, "BUILD " .. VERSION, 9, self.Theme.Muted, Enum.Font.GothamMedium)
-    version.AnchorPoint = Vector2.new(1, 0)
-    version.Position = UDim2.new(1, -82, 0, 25)
-    version.Size = UDim2.fromOffset(100, 16)
-    version.TextXAlignment = Enum.TextXAlignment.Right
-
-    local close = button(top, "×", 30, self.Theme.SurfaceRaised)
-    close.Name = "Close"
-    close.Size = UDim2.fromOffset(30, 30)
-    close.Position = UDim2.new(1, -52, 0, 18)
-    close.TextSize = 20
-    close.MouseButton1Click:Connect(function() self:Destroy() end)
-    bindHover(close, self.Theme.SurfaceRaised, self.Theme.Bad)
-
-    local body = make("Frame", {
-        Name = "Body",
-        Position = UDim2.fromOffset(0, 66),
-        Size = UDim2.new(1, 0, 1, -66),
+    local navScroll = make("ScrollingFrame", {
+        Name = "OrbitTrack",
+        Position = UDim2.fromOffset(0, 17),
+        Size = UDim2.new(1, 0, 1, -17),
         BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 0,
+        ScrollingDirection = Enum.ScrollingDirection.X,
+        CanvasSize = UDim2.new(),
+        AutomaticCanvasSize = Enum.AutomaticSize.X,
+    }, constellation)
+    self.Nav = navScroll
+    local navList = listLayout(navScroll, 8, Enum.FillDirection.Horizontal)
+    navList.VerticalAlignment = Enum.VerticalAlignment.Center
+
+    -- Content stage
+    local stage = make("Frame", {
+        Name = "Stage",
+        Position = UDim2.fromOffset(0, 134),
+        Size = UDim2.new(1, 0, 1, -134),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
     }, root)
+    self.Stage = stage
 
-    local rail = make("Frame", {
-        Name = "Navigation",
-        Size = UDim2.new(0, 190, 1, 0),
-        BackgroundColor3 = self.Theme.Surface,
-        BorderSizePixel = 0,
-    }, body)
-    self.Rail = rail
-    padding(rail, 13, 13, 18, 14)
-
-    local navCaption = label(rail, "WORKSPACE", 9, self.Theme.Muted, Enum.Font.GothamBold)
-    navCaption.Size = UDim2.new(1, 0, 0, 18)
-
-    local nav = make("Frame", {
-        Name = "TabList",
-        Position = UDim2.fromOffset(0, 27),
-        Size = UDim2.new(1, 0, 1, -90),
-        BackgroundTransparency = 1,
-    }, rail)
-    self.Nav = nav
-    local navLayout = addList(nav, 6)
-
-    local railFooter = make("Frame", {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.new(0, 0, 1, 0),
-        Size = UDim2.new(1, 0, 0, 48),
-        BackgroundColor3 = self.Theme.SurfaceRaised,
-        BorderSizePixel = 0,
-    }, rail)
-    corner(railFooter, 10)
-    local statusDot = make("Frame", {
-        Position = UDim2.fromOffset(12, 18),
-        Size = UDim2.fromOffset(7, 7),
-        BackgroundColor3 = self.Theme.Good,
-        BorderSizePixel = 0,
-    }, railFooter)
-    corner(statusDot, 5)
-    local status = label(railFooter, "SYSTEM ONLINE", 9, self.Theme.Muted, Enum.Font.GothamMedium)
-    status.Position = UDim2.fromOffset(26, 0)
-    status.Size = UDim2.new(1, -32, 1, 0)
-
-    local content = make("Frame", {
-        Name = "Content",
-        Position = UDim2.fromOffset(190, 0),
-        Size = UDim2.new(1, -190, 1, 0),
-        BackgroundColor3 = self.Theme.Background,
-        BorderSizePixel = 0,
-    }, body)
-    self.Content = content
-
-    local contentTop = make("Frame", {
-        Name = "ContentHeader",
+    local pageHeading = make("Frame", {
+        Name = "PageHeading",
         Size = UDim2.new(1, 0, 0, 76),
         BackgroundTransparency = 1,
-    }, content)
-    padding(contentTop, 26, 26, 12, 0)
+    }, stage)
+    inset(pageHeading, 22, 22, 12, 0)
 
-    self.PageTitle = label(contentTop, "Overview", 21, self.Theme.Text, Enum.Font.GothamBold)
+    self.PageTitle = textLabel(pageHeading, "Overview", 21, self.Theme.Text, Enum.Font.GothamBold)
     self.PageTitle.Size = UDim2.new(1, 0, 0, 28)
-    self.PageDescription = label(contentTop, "Your workspace, at a glance.", 11, self.Theme.Muted)
-    self.PageDescription.Position = UDim2.fromOffset(0, 34)
-    self.PageDescription.Size = UDim2.new(1, 0, 0, 18)
+    self.PageDescription = textLabel(pageHeading, "Your space is ready.", 11, self.Theme.Muted)
+    self.PageDescription.Position = UDim2.fromOffset(1, 34)
+    self.PageDescription.Size = UDim2.new(1, -2, 0, 18)
 
-    local pages = make("Frame", {
-        Name = "Pages",
+    local pageHost = make("Frame", {
+        Name = "PageHost",
         Position = UDim2.fromOffset(0, 76),
         Size = UDim2.new(1, 0, 1, -76),
         BackgroundTransparency = 1,
-    }, content)
-    self.Pages = pages
+    }, stage)
+    self.PageHost = pageHost
 
-    -- Dragging is attached only to the topbar, so controls remain easy to use.
-    local dragging, dragInput, dragStart, startPosition
-    top.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1
-            or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPosition = root.Position
-            input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then dragging = false end
-            end)
-        end
-    end)
-    top.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement
-            or input.UserInputType == Enum.UserInputType.Touch then
-            dragInput = input
-        end
-    end)
-    table.insert(self.Connections, UserInputService.InputChanged:Connect(function(input)
-        if dragging and input == dragInput then
-            local delta = input.Position - dragStart
-            root.Position = UDim2.new(
-                startPosition.X.Scale, startPosition.X.Offset + delta.X,
-                startPosition.Y.Scale, startPosition.Y.Offset + delta.Y
-            )
-        end
-    end))
+    -- The minimized state is a branded capsule, not a generic floating icon.
+    local capsule = make("TextButton", {
+        Name = "StarclipseCapsule",
+        AnchorPoint = Vector2.new(0.5, 1),
+        Position = UDim2.new(0.5, 0, 1, -18),
+        Size = UDim2.fromOffset(210, 48),
+        BackgroundColor3 = self.Theme.Surface,
+        BorderSizePixel = 0,
+        Text = "",
+        AutoButtonColor = false,
+        Visible = false,
+        ZIndex = 50,
+    }, gui)
+    self.Capsule = capsule
+    round(capsule, 18)
+    outline(capsule, self.Theme.Accent, 0.18)
+    local capsuleDot = make("Frame", {
+        Position = UDim2.fromOffset(15, 20),
+        Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = self.Theme.Accent,
+        BorderSizePixel = 0,
+        ZIndex = 51,
+    }, capsule)
+    round(capsuleDot, 8)
+    local capsuleText = textLabel(capsule, "STARCLIPSE", 10, self.Theme.Text, Enum.Font.GothamBold)
+    capsuleText.Position = UDim2.fromOffset(30, 0)
+    capsuleText.Size = UDim2.fromOffset(105, 48)
+    capsuleText.ZIndex = 51
+    local capsuleHint = textLabel(capsule, "OPEN", 9, self.Theme.Accent, Enum.Font.GothamBold)
+    capsuleHint.AnchorPoint = Vector2.new(1, 0)
+    capsuleHint.Position = UDim2.new(1, -15, 0, 0)
+    capsuleHint.Size = UDim2.fromOffset(45, 48)
+    capsuleHint.TextXAlignment = Enum.TextXAlignment.Right
+    capsuleHint.ZIndex = 51
 
-    local function fit()
+    local function minimizeWindow()
+        if self.Destroyed or self.Minimized then return end
+        self.Minimized = true
+        root.Visible = false
+        capsule.Visible = true
+    end
+
+    local function restoreWindow()
+        if self.Destroyed or not self.Minimized then return end
+        self.Minimized = false
+        capsule.Visible = false
+        root.Visible = true
+    end
+
+    minimize.MouseButton1Click:Connect(minimizeWindow)
+    capsule.MouseButton1Click:Connect(restoreWindow)
+    close.MouseButton1Click:Connect(function()
+        self:Destroy()
+    end)
+
+    -- Responsive geometry: full-height phone surface, bounded desktop surface.
+    local function updateLayout()
+        if self.Destroyed then return end
         local camera = workspace.CurrentCamera
         if not camera then return end
         local viewport = camera.ViewportSize
-        local availableX = math.max(320, viewport.X - 30)
-        local availableY = math.max(280, viewport.Y - 30)
-        local factor = math.min(1, availableX / self.Size.X.Offset, availableY / self.Size.Y.Offset)
-        scale.Scale = factor
-    end
-    fit()
-    if workspace.CurrentCamera then
-        table.insert(self.Connections, workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit))
+        local mobile = viewport.X <= 680
+        self.IsMobile = mobile
+
+        if mobile then
+            root.Size = UDim2.new(1, -16, 1, -18)
+            rootScale.Scale = 1
+            header.Size = UDim2.new(1, 0, 0, 62)
+            constellation.Position = UDim2.fromOffset(0, 62)
+            constellation.Size = UDim2.new(1, 0, 0, 64)
+            stage.Position = UDim2.fromOffset(0, 126)
+            stage.Size = UDim2.new(1, 0, 1, -126)
+            pageHeading.Size = UDim2.new(1, 0, 0, 72)
+            pageHost.Position = UDim2.fromOffset(0, 72)
+            pageHost.Size = UDim2.new(1, 0, 1, -72)
+            inset(pageHeading, 16, 16, 10, 0)
+            inset(constellation, 15, 15, 7, 7)
+            capsule.Size = UDim2.fromOffset(math.min(230, viewport.X - 36), 48)
+            capsule.Position = UDim2.new(0.5, 0, 1, -14)
+        else
+            local width = math.min(self.Size.X.Offset, viewport.X - 48)
+            local height = math.min(self.Size.Y.Offset, viewport.Y - 48)
+            root.Size = UDim2.fromOffset(width, height)
+            rootScale.Scale = math.min(1, (viewport.X - 48) / self.Size.X.Offset, (viewport.Y - 48) / self.Size.Y.Offset)
+            header.Size = UDim2.new(1, 0, 0, 68)
+            constellation.Position = UDim2.fromOffset(0, 68)
+            constellation.Size = UDim2.new(1, 0, 0, 66)
+            stage.Position = UDim2.fromOffset(0, 134)
+            stage.Size = UDim2.new(1, 0, 1, -134)
+            pageHeading.Size = UDim2.new(1, 0, 0, 76)
+            pageHost.Position = UDim2.fromOffset(0, 76)
+            pageHost.Size = UDim2.new(1, 0, 1, -76)
+            inset(pageHeading, 22, 22, 12, 0)
+            inset(constellation, 18, 18, 8, 8)
+            capsule.Size = UDim2.fromOffset(210, 48)
+            capsule.Position = UDim2.new(0.5, 0, 1, -18)
+        end
     end
 
+    table.insert(self.Connections, UserInputService.InputBegan:Connect(function(input, processed)
+        if processed or self.Destroyed then return end
+        if input.KeyCode == (options.ToggleKey or Enum.KeyCode.RightShift) then
+            if self.Minimized then restoreWindow() else minimizeWindow() end
+        end
+    end))
+
+    if workspace.CurrentCamera then
+        table.insert(self.Connections, workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateLayout))
+    end
+    table.insert(self.Connections, workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+        local camera = workspace.CurrentCamera
+        if camera then
+            table.insert(self.Connections, camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateLayout))
+            updateLayout()
+        end
+    end))
+
+    updateLayout()
     return self
 end
 
 function Starclipse:_selectTab(tab)
     if self.ActiveTab == tab then return end
     self.ActiveTab = tab
+
     for _, item in ipairs(self.Tabs) do
-        local selected = item == tab
-        tween(item.NavButton, 0.14, {
-            BackgroundColor3 = selected and self.Theme.SurfaceHover or self.Theme.Surface,
+        local active = item == tab
+        animate(item.NavButton, 0.16, {
+            BackgroundColor3 = active and self.Theme.AccentSoft or self.Theme.SurfaceRaised,
         })
-        item.NavAccent.BackgroundTransparency = selected and 0 or 1
-        item.NavText.TextColor3 = selected and self.Theme.Text or self.Theme.Muted
-        item.Page.Visible = selected
+        item.NavDot.BackgroundColor3 = active and self.Theme.Accent or self.Theme.Muted
+        item.NavDot.Size = active and UDim2.fromOffset(6, 6) or UDim2.fromOffset(4, 4)
+        item.NavText.TextColor3 = active and self.Theme.Text or self.Theme.Muted
+        item.Page.Visible = active
     end
+
     self.PageTitle.Text = tab.Title
     self.PageDescription.Text = tab.Description
 end
 
 function Starclipse:AddTab(options)
     options = options or {}
+    local index = #self.Tabs + 1
     local tab = {
         Window = self,
-        Title = options.Title or ("Tab " .. tostring(#self.Tabs + 1)),
-        Description = options.Description or "Configure this section of your workspace.",
+        Title = options.Title or ("Space " .. tostring(index)),
+        Description = options.Description or "A focused space for your controls.",
         Sections = {},
     }
 
     local navButton = make("TextButton", {
-        Name = "Nav_" .. tostring(#self.Tabs + 1),
-        Size = UDim2.new(1, 0, 0, 39),
-        BackgroundColor3 = self.Theme.Surface,
+        Name = "Node_" .. tostring(index),
+        Size = UDim2.fromOffset(142, 34),
+        BackgroundColor3 = self.Theme.SurfaceRaised,
         BorderSizePixel = 0,
         Text = "",
         AutoButtonColor = false,
+        LayoutOrder = index,
     }, self.Nav)
-    corner(navButton, 9)
+    round(navButton, 12)
     tab.NavButton = navButton
 
-    local accent = make("Frame", {
-        Position = UDim2.fromOffset(0, 8),
-        Size = UDim2.fromOffset(3, 23),
-        BackgroundColor3 = self.Theme.Accent,
-        BackgroundTransparency = 1,
+    local dot = make("Frame", {
+        Position = UDim2.fromOffset(12, 14),
+        Size = UDim2.fromOffset(4, 4),
+        BackgroundColor3 = self.Theme.Muted,
         BorderSizePixel = 0,
     }, navButton)
-    corner(accent, 3)
-    tab.NavAccent = accent
+    round(dot, 6)
+    tab.NavDot = dot
 
-    local navText = label(navButton, tab.Title, 12, self.Theme.Muted, Enum.Font.GothamMedium)
-    navText.Position = UDim2.fromOffset(14, 0)
-    navText.Size = UDim2.new(1, -20, 1, 0)
+    local navText = textLabel(navButton, tab.Title, 10, self.Theme.Muted, Enum.Font.GothamSemibold)
+    navText.Position = UDim2.fromOffset(23, 0)
+    navText.Size = UDim2.new(1, -30, 1, 0)
     tab.NavText = navText
 
     local page = make("ScrollingFrame", {
-        Name = "Page_" .. tostring(#self.Tabs + 1),
-        Position = UDim2.fromScale(0, 0),
+        Name = "Space_" .. tostring(index),
         Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
@@ -390,243 +497,297 @@ function Starclipse:AddTab(options)
         CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false,
-    }, self.Pages)
-    padding(page, 26, 26, 2, 28)
-    local pageLayout = addList(page, 14)
+    }, self.PageHost)
+    inset(page, 18, 18, 2, 22)
+    if self.IsMobile then inset(page, 12, 12, 2, 18) end
+    listLayout(page, 12)
     tab.Page = page
 
-    navButton.MouseButton1Click:Connect(function() self:_selectTab(tab) end)
-    bindHover(navButton, self.Theme.Surface, self.Theme.SurfaceHover)
+    navButton.MouseButton1Click:Connect(function()
+        self:_selectTab(tab)
+    end)
+    navButton.MouseEnter:Connect(function()
+        if self.ActiveTab ~= tab then
+            animate(navButton, 0.12, { BackgroundColor3 = self.Theme.SurfaceHover })
+        end
+    end)
+    navButton.MouseLeave:Connect(function()
+        if self.ActiveTab ~= tab then
+            animate(navButton, 0.12, { BackgroundColor3 = self.Theme.SurfaceRaised })
+        end
+    end)
 
     table.insert(self.Tabs, tab)
-    if #self.Tabs == 1 then self:_selectTab(tab) end
+    if index == 1 then self:_selectTab(tab) end
     return tab
 end
 
 function Starclipse:AddSection(options)
     options = options or {}
-    local section = { Tab = self, Items = {} }
+    local section = setmetatable({
+        Tab = self,
+        Items = {},
+    }, {
+        __index = function(_, key)
+            return Starclipse.SectionMethods[key]
+        end,
+    })
 
+    local theme = self.Window.Theme
     local wrap = make("Frame", {
-        Name = "Section",
-        Size = UDim2.new(1, 0, 0, 44),
+        Name = "Panel",
+        Size = UDim2.new(1, 0, 0, 48),
         AutomaticSize = Enum.AutomaticSize.Y,
-        BackgroundColor3 = self.Window.Theme.Surface,
+        BackgroundColor3 = theme.Surface,
         BorderSizePixel = 0,
     }, self.Page)
-    corner(wrap, 12)
-    stroke(wrap, self.Window.Theme.Stroke, 0.32)
-    padding(wrap, 15, 15, 12, 14)
-    local layout = addList(wrap, 9)
+    round(wrap, 15)
+    outline(wrap, theme.Stroke, 0.42)
+    inset(wrap, 12, 12, 12, 12)
+    listLayout(wrap, 9)
 
-    local heading = label(wrap, options.Title or "Section", 12, self.Window.Theme.Text, Enum.Font.GothamBold)
+    local heading = textLabel(wrap, options.Title or "Panel", 12, theme.Text, Enum.Font.GothamBold)
     heading.Size = UDim2.new(1, 0, 0, 20)
+
     if options.Description then
-        local desc = label(wrap, options.Description, 10, self.Window.Theme.Muted)
-        desc.Size = UDim2.new(1, 0, 0, 17)
+        local description = textLabel(wrap, options.Description, 10, theme.Muted)
+        description.Size = UDim2.new(1, 0, 0, 17)
     end
+
     section.Container = wrap
     table.insert(self.Sections, section)
     return section
 end
 
-local function controlRow(section, titleText, descriptionText, height)
+local SectionMethods = {}
+Starclipse.SectionMethods = SectionMethods
+
+local function createControlRow(section, titleText, descriptionText, height)
     local theme = section.Tab.Window.Theme
     local row = make("Frame", {
-        Size = UDim2.new(1, 0, 0, height or (descriptionText and 58 or 44)),
+        Size = UDim2.new(1, 0, 0, height or (descriptionText and 64 or 52)),
         BackgroundColor3 = theme.SurfaceRaised,
         BorderSizePixel = 0,
     }, section.Container)
-    corner(row, 9)
-    local title = label(row, titleText or "Control", 11, theme.Text, Enum.Font.GothamMedium)
-    title.Position = UDim2.fromOffset(12, descriptionText and 8 or 0)
-    title.Size = UDim2.new(1, -150, 0, 19)
-    if descriptionText then
-        local desc = label(row, descriptionText, 9, theme.Muted)
-        desc.Position = UDim2.fromOffset(12, 29)
-        desc.Size = UDim2.new(1, -150, 0, 15)
-    end
-    return row, title
-end
+    round(row, 11)
 
-function sectionButton(section, options)
-    options = options or {}
-    local theme = section.Tab.Window.Theme
-    local row = controlRow(section, options.Title or "Action", options.Description, options.Description and 58 or 44)
-    local action = button(row, options.ButtonText or "Run", 28, theme.AccentDeep)
-    action.AnchorPoint = Vector2.new(1, 0.5)
-    action.Position = UDim2.new(1, -9, 0.5, 0)
-    action.Size = UDim2.fromOffset(84, 28)
-    action.TextSize = 10
-    action.MouseButton1Click:Connect(function()
-        if options.Callback then
-            local ok, err = pcall(options.Callback)
-            if not ok then warn("[Starclipse] Button callback:", err) end
-        end
-    end)
-    bindHover(action, theme.AccentDeep, theme.Accent)
+    local title = textLabel(row, titleText or "Control", 11, theme.Text, Enum.Font.GothamMedium)
+    title.Position = UDim2.fromOffset(12, descriptionText and 8 or 0)
+    title.Size = UDim2.new(1, -150, 0, 20)
+
+    if descriptionText then
+        local description = textLabel(row, descriptionText, 9, theme.Muted)
+        description.Position = UDim2.fromOffset(12, 30)
+        description.Size = UDim2.new(1, -150, 0, 17)
+    end
+
     return row
 end
 
-function sectionToggle(section, options)
+function SectionMethods:Button(options)
     options = options or {}
-    local theme = section.Tab.Window.Theme
-    local row = controlRow(section, options.Title or "Toggle", options.Description, options.Description and 58 or 44)
+    local theme = self.Tab.Window.Theme
+    local row = createControlRow(self, options.Title or "Action", options.Description, options.Description and 64 or 52)
+
+    local action = make("TextButton", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -9, 0.5, 0),
+        Size = UDim2.fromOffset(92, 36),
+        BackgroundColor3 = theme.AccentSoft,
+        BorderSizePixel = 0,
+        Text = options.ButtonText or "Run",
+        TextColor3 = theme.Text,
+        TextSize = 10,
+        Font = Enum.Font.GothamBold,
+        AutoButtonColor = false,
+    }, row)
+    round(action, 10)
+    action.MouseButton1Click:Connect(function()
+        safeCallback(options.Callback)
+    end)
+    action.MouseEnter:Connect(function()
+        animate(action, 0.12, { BackgroundColor3 = theme.Accent })
+    end)
+    action.MouseLeave:Connect(function()
+        animate(action, 0.12, { BackgroundColor3 = theme.AccentSoft })
+    end)
+    return row
+end
+
+function SectionMethods:Toggle(options)
+    options = options or {}
+    local theme = self.Tab.Window.Theme
+    local row = createControlRow(self, options.Title or "Toggle", options.Description, options.Description and 64 or 52)
+
     local track = make("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -10, 0.5, 0),
-        Size = UDim2.fromOffset(38, 21),
+        Position = UDim2.new(1, -12, 0.5, 0),
+        Size = UDim2.fromOffset(48, 28),
         BackgroundColor3 = theme.Stroke,
         BorderSizePixel = 0,
         Text = "",
         AutoButtonColor = false,
     }, row)
-    corner(track, 12)
+    round(track, 16)
+
     local knob = make("Frame", {
-        Position = UDim2.fromOffset(3, 3),
-        Size = UDim2.fromOffset(15, 15),
+        Position = UDim2.fromOffset(4, 4),
+        Size = UDim2.fromOffset(20, 20),
         BackgroundColor3 = theme.Text,
         BorderSizePixel = 0,
     }, track)
-    corner(knob, 9)
+    round(knob, 12)
 
     local value = options.Default == true
     local function render()
-        tween(track, 0.15, { BackgroundColor3 = value and theme.Accent or theme.Stroke })
-        tween(knob, 0.15, { Position = value and UDim2.fromOffset(20, 3) or UDim2.fromOffset(3, 3) })
+        animate(track, 0.14, { BackgroundColor3 = value and theme.Accent or theme.Stroke })
+        animate(knob, 0.14, {
+            Position = value and UDim2.fromOffset(24, 4) or UDim2.fromOffset(4, 4),
+        })
     end
     render()
+
     track.MouseButton1Click:Connect(function()
         value = not value
         render()
-        if options.Callback then
-            local ok, err = pcall(options.Callback, value)
-            if not ok then warn("[Starclipse] Toggle callback:", err) end
-        end
+        safeCallback(options.Callback, value)
     end)
+
     return {
         Get = function() return value end,
-        Set = function(nextValue)
+        Set = function(_, nextValue)
             value = nextValue == true
             render()
         end,
     }
 end
 
-local function sectionSlider(section, options)
+function SectionMethods:Slider(options)
     options = options or {}
-    local theme = section.Tab.Window.Theme
+    local theme = self.Tab.Window.Theme
     local minimum = tonumber(options.Min) or 0
     local maximum = tonumber(options.Max) or 100
     if maximum <= minimum then maximum = minimum + 1 end
+
     local value = math.clamp(tonumber(options.Default) or minimum, minimum, maximum)
-    local row = controlRow(section, options.Title or "Slider", options.Description, 66)
-    local valueLabel = label(row, tostring(value), 10, theme.Accent, Enum.Font.GothamBold)
-    valueLabel.AnchorPoint = Vector2.new(1, 0)
-    valueLabel.Position = UDim2.new(1, -12, 0, 8)
-    valueLabel.Size = UDim2.fromOffset(72, 18)
-    valueLabel.TextXAlignment = Enum.TextXAlignment.Right
+    local row = createControlRow(self, options.Title or "Slider", options.Description, 76)
+
+    local valueText = textLabel(row, tostring(value), 10, theme.Accent, Enum.Font.GothamBold)
+    valueText.AnchorPoint = Vector2.new(1, 0)
+    valueText.Position = UDim2.new(1, -12, 0, 7)
+    valueText.Size = UDim2.fromOffset(72, 18)
+    valueText.TextXAlignment = Enum.TextXAlignment.Right
 
     local bar = make("TextButton", {
-        Position = UDim2.new(0, 12, 1, -19),
-        Size = UDim2.new(1, -24, 0, 5),
+        Position = UDim2.new(0, 12, 1, -22),
+        Size = UDim2.new(1, -24, 0, 8),
         BackgroundColor3 = theme.Stroke,
         BorderSizePixel = 0,
         Text = "",
         AutoButtonColor = false,
     }, row)
-    corner(bar, 5)
+    round(bar, 6)
+
     local fill = make("Frame", {
         Size = UDim2.new((value - minimum) / (maximum - minimum), 0, 1, 0),
         BackgroundColor3 = theme.Accent,
         BorderSizePixel = 0,
     }, bar)
-    corner(fill, 5)
-    local dragging = false
+    round(fill, 6)
 
-    local function setFromX(x)
-        local ratio = math.clamp((x - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
-        local raw = minimum + (maximum - minimum) * ratio
+    local dragging = false
+    local function setValue(nextValue, invoke)
         local step = tonumber(options.Step) or 1
-        value = math.clamp(math.floor(raw / step + 0.5) * step, minimum, maximum)
+        local raw = math.clamp(tonumber(nextValue) or minimum, minimum, maximum)
+        value = math.clamp(minimum + math.floor((raw - minimum) / step + 0.5) * step, minimum, maximum)
         value = math.floor(value * 1000 + 0.5) / 1000
         fill.Size = UDim2.new((value - minimum) / (maximum - minimum), 0, 1, 0)
-        valueLabel.Text = tostring(value)
-        if options.Callback then
-            local ok, err = pcall(options.Callback, value)
-            if not ok then warn("[Starclipse] Slider callback:", err) end
-        end
+        valueText.Text = tostring(value)
+        if invoke then safeCallback(options.Callback, value) end
+    end
+
+    local function fromX(x)
+        if bar.AbsoluteSize.X <= 0 then return end
+        local ratio = math.clamp((x - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
+        setValue(minimum + (maximum - minimum) * ratio, true)
     end
 
     bar.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1
-            or input.UserInputType == Enum.UserInputType.Touch then
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true
-            setFromX(input.Position.X)
+            fromX(input.Position.X)
         end
     end)
-    table.insert(section.Tab.Window.Connections, UserInputService.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
-            or input.UserInputType == Enum.UserInputType.Touch) then
-            setFromX(input.Position.X)
+
+    table.insert(self.Tab.Window.Connections, UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            fromX(input.Position.X)
         end
     end))
-    table.insert(section.Tab.Window.Connections, UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1
-            or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
+
+    table.insert(self.Tab.Window.Connections, UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
     end))
+
     return {
         Get = function() return value end,
-        Set = function(nextValue)
-            value = math.clamp(tonumber(nextValue) or minimum, minimum, maximum)
-            fill.Size = UDim2.new((value - minimum) / (maximum - minimum), 0, 1, 0)
-            valueLabel.Text = tostring(value)
-        end,
+        Set = function(_, nextValue) setValue(nextValue, false) end,
     }
 end
 
-local function sectionInput(section, options)
+function SectionMethods:Input(options)
     options = options or {}
-    local theme = section.Tab.Window.Theme
-    local row = controlRow(section, options.Title or "Input", options.Description, 66)
+    local theme = self.Tab.Window.Theme
+    local row = createControlRow(self, options.Title or "Input", options.Description, 68)
+
     local field = make("TextBox", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -10, 0.5, 0),
-        Size = UDim2.new(0.48, 0, 0, 30),
+        Size = UDim2.new(0.48, 0, 0, 40),
         BackgroundColor3 = theme.Background,
         BorderSizePixel = 0,
         ClearTextOnFocus = false,
-        PlaceholderText = options.Placeholder or "Enter value...",
+        PlaceholderText = options.Placeholder or "Enter value",
         PlaceholderColor3 = theme.Muted,
         Text = options.Default or "",
         TextColor3 = theme.Text,
-        TextSize = 10,
+        TextSize = 11,
         Font = Enum.Font.Gotham,
     }, row)
-    corner(field, 7)
-    padding(field, 9, 9, 0, 0)
+    round(field, 9)
+    inset(field, 10, 10, 0, 0)
+
     field.FocusLost:Connect(function(enterPressed)
-        if options.Callback then
-            local ok, err = pcall(options.Callback, field.Text, enterPressed)
-            if not ok then warn("[Starclipse] Input callback:", err) end
-        end
+        safeCallback(options.Callback, field.Text, enterPressed)
     end)
     return field
 end
 
-local function sectionDropdown(section, options)
+function SectionMethods:Dropdown(options)
     options = options or {}
-    local theme = section.Tab.Window.Theme
+    local theme = self.Tab.Window.Theme
     local values = options.Options or {}
     local selected = options.Default or values[1] or "Select"
-    local row = controlRow(section, options.Title or "Dropdown", options.Description, 52)
-    local trigger = button(row, tostring(selected) .. "   ▾", 29, theme.Background)
-    trigger.AnchorPoint = Vector2.new(1, 0.5)
-    trigger.Position = UDim2.new(1, -10, 0.5, 0)
-    trigger.Size = UDim2.new(0.48, 0, 0, 29)
-    trigger.TextSize = 10
+    local row = createControlRow(self, options.Title or "Dropdown", options.Description, 60)
+
+    local trigger = make("TextButton", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -10, 0.5, 0),
+        Size = UDim2.new(0.5, 0, 0, 38),
+        BackgroundColor3 = theme.Background,
+        BorderSizePixel = 0,
+        Text = tostring(selected) .. "   ˅",
+        TextColor3 = theme.Text,
+        TextSize = 10,
+        Font = Enum.Font.GothamMedium,
+        AutoButtonColor = false,
+    }, row)
+    round(trigger, 9)
 
     local menu = make("Frame", {
+        Name = "Choices",
         Visible = false,
         Position = UDim2.new(0, 0, 1, 5),
         Size = UDim2.new(1, 0, 0, 0),
@@ -635,36 +796,54 @@ local function sectionDropdown(section, options)
         BorderSizePixel = 0,
         ZIndex = 20,
     }, trigger)
-    corner(menu, 8)
-    stroke(menu, theme.Stroke, 0)
-    padding(menu, 5, 5, 5, 5)
-    local menuLayout = addList(menu, 3)
-    menuLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    for index, option in ipairs(values) do
-        local choice = button(menu, tostring(option), 28, theme.Surface)
-        choice.LayoutOrder = index
-        choice.TextXAlignment = Enum.TextXAlignment.Left
-        choice.TextSize = 10
-        padding(choice, 9, 5, 0, 0)
-        choice.ZIndex = 21
+    round(menu, 10)
+    outline(menu, theme.Stroke, 0)
+    inset(menu, 5, 5, 5, 5)
+    listLayout(menu, 3)
+
+    local function choose(value)
+        selected = value
+        trigger.Text = tostring(selected) .. "   ˅"
+        menu.Visible = false
+        safeCallback(options.Callback, selected)
+    end
+
+    for index, value in ipairs(values) do
+        local choice = make("TextButton", {
+            Size = UDim2.new(1, 0, 0, 38),
+            BackgroundColor3 = theme.Surface,
+            BorderSizePixel = 0,
+            Text = tostring(value),
+            TextColor3 = theme.Text,
+            TextSize = 10,
+            Font = Enum.Font.Gotham,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            AutoButtonColor = false,
+            LayoutOrder = index,
+            ZIndex = 21,
+        }, menu)
+        round(choice, 7)
+        inset(choice, 10, 8, 0, 0)
         choice.MouseButton1Click:Connect(function()
-            selected = option
-            trigger.Text = tostring(selected) .. "   ▾"
-            menu.Visible = false
-            if options.Callback then
-                local ok, err = pcall(options.Callback, selected)
-                if not ok then warn("[Starclipse] Dropdown callback:", err) end
-            end
+            choose(value)
+        end)
+        choice.MouseEnter:Connect(function()
+            animate(choice, 0.1, { BackgroundColor3 = theme.SurfaceHover })
+        end)
+        choice.MouseLeave:Connect(function()
+            animate(choice, 0.1, { BackgroundColor3 = theme.Surface })
         end)
     end
+
     trigger.MouseButton1Click:Connect(function()
         menu.Visible = not menu.Visible
     end)
+
     return {
         Get = function() return selected end,
-        Set = function(nextValue)
+        Set = function(_, nextValue)
             selected = nextValue
-            trigger.Text = tostring(selected) .. "   ▾"
+            trigger.Text = tostring(selected) .. "   ˅"
         end,
     }
 end
@@ -672,43 +851,55 @@ end
 function Starclipse:Notify(options)
     options = options or {}
     local theme = self.Theme
-    self.ToastLayer = self.ToastLayer or make("Frame", {
-        Name = "ToastLayer",
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -18, 0, 18),
-        Size = UDim2.fromOffset(280, 300),
-        BackgroundTransparency = 1,
-    }, self.Gui)
+
+    if not self.ToastLayer then
+        self.ToastLayer = make("Frame", {
+            Name = "Signals",
+            AnchorPoint = Vector2.new(1, 0),
+            Position = UDim2.new(1, -14, 0, 14),
+            Size = UDim2.fromOffset(290, 260),
+            BackgroundTransparency = 1,
+            ZIndex = 70,
+        }, self.Gui)
+        listLayout(self.ToastLayer, 8)
+    end
+
     local toast = make("Frame", {
         Size = UDim2.new(1, 0, 0, 68),
         BackgroundColor3 = theme.SurfaceRaised,
         BorderSizePixel = 0,
+        ZIndex = 71,
     }, self.ToastLayer)
-    corner(toast, 11)
-    stroke(toast, theme.Stroke, 0)
-    local accent = make("Frame", {
-        Size = UDim2.new(0, 3, 1, -20),
-        Position = UDim2.fromOffset(0, 10),
+    round(toast, 12)
+    outline(toast, theme.Stroke, 0.12)
+
+    local signal = make("Frame", {
+        Position = UDim2.fromOffset(0, 11),
+        Size = UDim2.new(0, 3, 1, -22),
         BackgroundColor3 = options.Color or theme.Accent,
         BorderSizePixel = 0,
+        ZIndex = 72,
     }, toast)
-    corner(accent, 3)
-    local heading = label(toast, options.Title or "Starclipse", 11, theme.Text, Enum.Font.GothamBold)
-    heading.Position = UDim2.fromOffset(14, 10)
-    heading.Size = UDim2.new(1, -24, 0, 18)
-    local message = label(toast, options.Content or "Action completed.", 10, theme.Muted)
+    round(signal, 3)
+
+    local title = textLabel(toast, options.Title or "Starclipse", 11, theme.Text, Enum.Font.GothamBold)
+    title.Position = UDim2.fromOffset(14, 9)
+    title.Size = UDim2.new(1, -24, 0, 20)
+    title.ZIndex = 72
+
+    local message = textLabel(toast, options.Content or "Signal received.", 10, theme.Muted)
     message.Position = UDim2.fromOffset(14, 31)
-    message.Size = UDim2.new(1, -24, 0, 23)
+    message.Size = UDim2.new(1, -24, 0, 26)
     message.TextWrapped = true
+    message.ZIndex = 72
 
     toast.BackgroundTransparency = 1
-    toast.Position = UDim2.fromOffset(0, -8)
-    tween(toast, 0.2, { BackgroundTransparency = 0, Position = UDim2.fromOffset(0, 0) })
+    animate(toast, 0.18, { BackgroundTransparency = 0 })
     task.delay(tonumber(options.Duration) or 3, function()
         if toast and toast.Parent then
-            tween(toast, 0.18, { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, -8) })
-            task.delay(0.2, function()
-                if toast then toast:Destroy() end
+            animate(toast, 0.16, { BackgroundTransparency = 1 })
+            task.delay(0.18, function()
+                if toast and toast.Parent then toast:Destroy() end
             end)
         end
     end)
@@ -717,9 +908,13 @@ end
 function Starclipse:Destroy()
     if self.Destroyed then return end
     self.Destroyed = true
+
     for _, connection in ipairs(self.Connections) do
-        pcall(function() connection:Disconnect() end)
+        pcall(function()
+            connection:Disconnect()
+        end)
     end
+
     if self.Gui then self.Gui:Destroy() end
 end
 
@@ -735,22 +930,7 @@ function Starclipse:GetVersion()
     return VERSION
 end
 
--- Attach the component constructors to every Section instance.
-local sectionMeta = {}
-sectionMeta.__index = sectionMeta
-function sectionMeta:Button(options) return sectionButton(self, options) end
-function sectionMeta:Toggle(options) return sectionToggle(self, options) end
-function sectionMeta:Slider(options) return sectionSlider(self, options) end
-function sectionMeta:Input(options) return sectionInput(self, options) end
-function sectionMeta:Dropdown(options) return sectionDropdown(self, options) end
-
-local originalAddSection = Starclipse.AddSection
-function Starclipse:AddSection(options)
-    local section = originalAddSection(self, options)
-    return setmetatable(section, sectionMeta)
-end
-
 Starclipse.Version = VERSION
-Starclipse.Theme = THEME
+Starclipse.Theme = DEFAULT_THEME
 
 return Starclipse

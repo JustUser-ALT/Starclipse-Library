@@ -388,12 +388,16 @@ function Starclipse.new(options)
             pageHost.Size = UDim2.new(1, 0, 1, -72)
             inset(pageHeading, 16, 16, 10, 0)
             inset(constellation, 15, 15, 7, 7)
+            brand.Size = UDim2.fromOffset(150, 20)
+            subtitle.Size = UDim2.fromOffset(150, 15)
+            status.Visible = false
+            statusText.Visible = false
             capsule.Size = UDim2.fromOffset(math.min(230, viewport.X - 36), 48)
             capsule.Position = UDim2.new(0.5, 0, 1, -14)
         else
             local width = math.min(self.Size.X.Offset, viewport.X - 48)
             local height = math.min(self.Size.Y.Offset, viewport.Y - 48)
-            root.Size = UDim2.fromOffset(width, height)
+            root.Size = self.Size
             rootScale.Scale = math.min(1, (viewport.X - 48) / self.Size.X.Offset, (viewport.Y - 48) / self.Size.Y.Offset)
             header.Size = UDim2.new(1, 0, 0, 68)
             constellation.Position = UDim2.fromOffset(0, 68)
@@ -405,6 +409,10 @@ function Starclipse.new(options)
             pageHost.Size = UDim2.new(1, 0, 1, -76)
             inset(pageHeading, 22, 22, 12, 0)
             inset(constellation, 18, 18, 8, 8)
+            brand.Size = UDim2.fromOffset(230, 20)
+            subtitle.Size = UDim2.fromOffset(250, 15)
+            status.Visible = true
+            statusText.Visible = true
             capsule.Size = UDim2.fromOffset(210, 48)
             capsule.Position = UDim2.new(0.5, 0, 1, -18)
         end
@@ -592,7 +600,7 @@ function SectionMethods:Button(options)
     local action = make("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -9, 0.5, 0),
-        Size = UDim2.fromOffset(92, 36),
+        Size = UDim2.fromOffset(92, 44),
         BackgroundColor3 = theme.AccentSoft,
         BorderSizePixel = 0,
         Text = options.ButtonText or "Run",
@@ -622,7 +630,7 @@ function SectionMethods:Toggle(options)
     local track = make("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -12, 0.5, 0),
-        Size = UDim2.fromOffset(48, 28),
+        Size = UDim2.fromOffset(52, 40),
         BackgroundColor3 = theme.Stroke,
         BorderSizePixel = 0,
         Text = "",
@@ -631,7 +639,7 @@ function SectionMethods:Toggle(options)
     round(track, 16)
 
     local knob = make("Frame", {
-        Position = UDim2.fromOffset(4, 4),
+        Position = UDim2.fromOffset(4, 10),
         Size = UDim2.fromOffset(20, 20),
         BackgroundColor3 = theme.Text,
         BorderSizePixel = 0,
@@ -642,7 +650,7 @@ function SectionMethods:Toggle(options)
     local function render()
         animate(track, 0.14, { BackgroundColor3 = value and theme.Accent or theme.Stroke })
         animate(knob, 0.14, {
-            Position = value and UDim2.fromOffset(24, 4) or UDim2.fromOffset(4, 4),
+            Position = value and UDim2.fromOffset(28, 10) or UDim2.fromOffset(4, 10),
         })
     end
     render()
@@ -655,7 +663,7 @@ function SectionMethods:Toggle(options)
 
     return {
         Get = function() return value end,
-        Set = function(_, nextValue)
+        Set = function(nextValue)
             value = nextValue == true
             render()
         end,
@@ -733,7 +741,7 @@ function SectionMethods:Slider(options)
 
     return {
         Get = function() return value end,
-        Set = function(_, nextValue) setValue(nextValue, false) end,
+        Set = function(nextValue) setValue(nextValue, false) end,
     }
 end
 
@@ -745,7 +753,7 @@ function SectionMethods:Input(options)
     local field = make("TextBox", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -10, 0.5, 0),
-        Size = UDim2.new(0.48, 0, 0, 40),
+        Size = UDim2.new(0.48, 0, 0, 44),
         BackgroundColor3 = theme.Background,
         BorderSizePixel = 0,
         ClearTextOnFocus = false,
@@ -775,7 +783,7 @@ function SectionMethods:Dropdown(options)
     local trigger = make("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -10, 0.5, 0),
-        Size = UDim2.new(0.5, 0, 0, 38),
+        Size = UDim2.new(0.5, 0, 0, 44),
         BackgroundColor3 = theme.Background,
         BorderSizePixel = 0,
         Text = tostring(selected) .. "   ˅",
@@ -841,7 +849,7 @@ function SectionMethods:Dropdown(options)
 
     return {
         Get = function() return selected end,
-        Set = function(_, nextValue)
+        Set = function(nextValue)
             selected = nextValue
             trigger.Text = tostring(selected) .. "   ˅"
         end,

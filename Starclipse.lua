@@ -482,12 +482,18 @@ end
 function Starclipse:AddTab(options)
     options = options or {}
     local index = #self.Tabs + 1
-    local tab = {
+    local tab = setmetatable({
         Window = self,
         Title = options.Title or ("Space " .. tostring(index)),
         Description = options.Description or "A focused space for your controls.",
         Sections = {},
-    }
+    }, {
+        __index = function(_, key)
+            if key == "AddSection" then
+                return Starclipse.AddSection
+            end
+        end,
+    })
 
     local navButton = make("TextButton", {
         Name = "Node_" .. tostring(index),

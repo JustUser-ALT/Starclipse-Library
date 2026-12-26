@@ -13,7 +13,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
 
-local VERSION = "0.2.0"
+local VERSION = "0.2.1"
 
 local DEFAULT_THEME = {
     Background = Color3.fromRGB(9, 10, 17),

@@ -12,7 +12,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
 
-local VERSION = "1.0.0"
+local VERSION = "1.1.0"
 
 local DEFAULT_THEME = {
     Background = Color3.fromRGB(17, 21, 27),
@@ -117,10 +117,10 @@ local function makeControlRow(section, titleText, descriptionText, height)
     local theme = section.Tab.Window.Theme
     local row = make("Frame", {
         Size = UDim2.new(1, 0, 0, height or (descriptionText and 72 or 62)),
-        BackgroundColor3 = theme.Surface,
+        BackgroundColor3 = theme.Background,
         BorderSizePixel = 0,
     }, section.Container)
-    corner(row, 10)
+    corner(row, 8)
 
     local title = label(row, titleText or "Control", 14, theme.Text, Enum.Font.GothamMedium)
     title.Position = UDim2.fromOffset(15, descriptionText and 11 or 0)
@@ -452,6 +452,11 @@ function Starclipse.new(options)
             tab.PagePadding.PaddingLeft = UDim.new(0, mobile and 14 or 24)
             tab.PagePadding.PaddingRight = UDim.new(0, mobile and 14 or 24)
             tab.PagePadding.PaddingBottom = UDim.new(0, mobile and 18 or 24)
+            tab.LeftColumn.Size = mobile and UDim2.new(1, 0, 0, 0) or UDim2.new(0.5, -7, 0, 0)
+            tab.RightColumn.Visible = not mobile
+            for index, section in ipairs(tab.Sections) do
+                section.Container.Parent = (mobile or index % 2 == 1) and tab.LeftColumn or tab.RightColumn
+            end
         end
     end
 
@@ -542,9 +547,34 @@ function Starclipse:AddTab(options)
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false,
     }, self.PageHost)
-    local pagePadding = padding(page, self.IsMobile and 14 or 24, self.IsMobile and 14 or 24, 2, self.IsMobile and 18 or 24)
+    local pagePadding = padding(page, self.IsMobile and 14 or 24, self.IsMobile and 14 or 24, 8, self.IsMobile and 18 or 24)
     tab.PagePadding = pagePadding
-    layout(page, 13)
+    local columns = make("Frame", {
+        Name = "SectionColumns",
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1,
+    }, page)
+    tab.Columns = columns
+    local columnsLayout = layout(columns, 14, Enum.FillDirection.Horizontal)
+    columnsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+    columnsLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+    local leftColumn = make("Frame", {
+        Name = "PrimaryColumn",
+        Size = UDim2.new(0.5, -7, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1,
+    }, columns)
+    local rightColumn = make("Frame", {
+        Name = "SecondaryColumn",
+        Size = UDim2.new(0.5, -7, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1,
+    }, columns)
+    layout(leftColumn, 14)
+    layout(rightColumn, 14)
+    tab.LeftColumn = leftColumn
+    tab.RightColumn = rightColumn
     tab.Page = page
 
     button.MouseButton1Click:Connect(function() self:_selectTab(tab) end)
@@ -565,25 +595,39 @@ function TabMethods:AddSection(options)
     local section = setmetatable({Tab = self, Items = {}}, {__index = SectionMethods})
     local theme = self.Window.Theme
 
+    local sectionIndex = #self.Sections + 1
     local container = make("Frame", {
-        Name = "Section",
-        Size = UDim2.new(1, 0, 0, 42),
+        Name = "Section_" .. sectionIndex,
+        Size = UDim2.new(1, 0, 0, 0),
         AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundColor3 = theme.Surface,
+        BorderSizePixel = 0,
+        LayoutOrder = math.ceil(sectionIndex / 2),
+    }, (self.Window.IsMobile or sectionIndex % 2 == 1) and self.LeftColumn or self.RightColumn)
+    corner(container, 13)
+    stroke(container, theme.Stroke, 0.68)
+    padding(container, 13, 13, 13, 13)
+    layout(container, 9)
+
+    local heading = make("Frame", {
+        Size = UDim2.new(1, 0, 0, options.Description and 48 or 32),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-    }, self.Page)
-    layout(container, 8)
-
-    local title = label(container, options.Title or "Section", 15, theme.Text, Enum.Font.GothamBold)
-    title.Size = UDim2.new(1, 0, 0, 25)
+    }, container)
+    local indexLabel = label(heading, string.format("%02d", sectionIndex), 10, theme.Accent, Enum.Font.GothamBold)
+    indexLabel.Size = UDim2.fromOffset(24, 18)
+    local title = label(heading, options.Title or "Section", 15, theme.Text, Enum.Font.GothamBold)
+    title.Position = UDim2.fromOffset(30, 0)
+    title.Size = UDim2.new(1, -30, 0, 22)
     if options.Description then
-        local description = label(container, options.Description, 11, theme.Muted)
-        description.Size = UDim2.new(1, 0, 0, 18)
+        local description = label(heading, options.Description, 11, theme.Muted)
+        description.Position = UDim2.fromOffset(30, 23)
+        description.Size = UDim2.new(1, -30, 0, 19)
     end
     local rule = make("Frame", {
         Size = UDim2.new(1, 0, 0, 1),
         BackgroundColor3 = theme.Stroke,
-        BackgroundTransparency = 0.45,
+        BackgroundTransparency = 0.38,
         BorderSizePixel = 0,
     }, container)
 

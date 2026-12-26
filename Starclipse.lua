@@ -259,7 +259,7 @@ function Starclipse.new(options)
         BorderSizePixel = 0,
     }, root)
     self.Nav = nav
-    padding(nav, 20, 20, 6, 8)
+    local navPadding = padding(nav, 20, 20, 6, 8)
     local navScroll = make("ScrollingFrame", {
         Name = "TabStrip",
         Size = UDim2.fromScale(1, 1),
@@ -296,7 +296,7 @@ function Starclipse.new(options)
         Size = UDim2.new(1, 0, 0, 104),
         BackgroundTransparency = 1,
     }, stage)
-    padding(heading, 24, 24, 18, 0)
+    local headingPadding = padding(heading, 24, 24, 18, 0)
 
     self.PageEyebrow = label(heading, "WORKSPACE", 10, self.Theme.Accent, Enum.Font.GothamBold)
     self.PageEyebrow.Size = UDim2.new(1, 0, 0, 16)
@@ -408,11 +408,11 @@ function Starclipse.new(options)
             heading.Size = UDim2.new(1, 0, 0, 96)
             pageHost.Position = UDim2.fromOffset(0, 96)
             pageHost.Size = UDim2.new(1, 0, 1, -96)
-            heading.PaddingLeft = UDim.new(0, 17)
-            heading.PaddingRight = UDim.new(0, 17)
-            heading.PaddingTop = UDim.new(0, 13)
-            nav.PaddingLeft = UDim.new(0, 14)
-            nav.PaddingRight = UDim.new(0, 14)
+            headingPadding.PaddingLeft = UDim.new(0, 17)
+            headingPadding.PaddingRight = UDim.new(0, 17)
+            headingPadding.PaddingTop = UDim.new(0, 13)
+            navPadding.PaddingLeft = UDim.new(0, 14)
+            navPadding.PaddingRight = UDim.new(0, 14)
             brand.Size = UDim2.fromOffset(150, 24)
             subtitle.Size = UDim2.fromOffset(150, 16)
             statusDot.Visible = false
@@ -433,11 +433,11 @@ function Starclipse.new(options)
             heading.Size = UDim2.new(1, 0, 0, 104)
             pageHost.Position = UDim2.fromOffset(0, 104)
             pageHost.Size = UDim2.new(1, 0, 1, -104)
-            heading.PaddingLeft = UDim.new(0, 24)
-            heading.PaddingRight = UDim.new(0, 24)
-            heading.PaddingTop = UDim.new(0, 18)
-            nav.PaddingLeft = UDim.new(0, 20)
-            nav.PaddingRight = UDim.new(0, 20)
+            headingPadding.PaddingLeft = UDim.new(0, 24)
+            headingPadding.PaddingRight = UDim.new(0, 24)
+            headingPadding.PaddingTop = UDim.new(0, 18)
+            navPadding.PaddingLeft = UDim.new(0, 20)
+            navPadding.PaddingRight = UDim.new(0, 20)
             brand.Size = UDim2.fromOffset(250, 24)
             subtitle.Size = UDim2.fromOffset(250, 16)
             statusDot.Visible = true

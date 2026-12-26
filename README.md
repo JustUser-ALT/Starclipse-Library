@@ -1,13 +1,14 @@
 # Starclipse UI
 
-**Starclipse / ORBIT** is a mobile-first Roblox UI framework written in Luau. It replaces the conventional sidebar-and-window layout with a horizontal constellation navigator, a focused content stage, and a branded minimized capsule.
+**Starclipse Studio Edition 1.0.0** is a responsive Roblox UI framework written in Luau. It uses a calm graphite palette, a compact horizontal tab strip, spacious typography, low-noise control rows, and a branded minimized capsule.
 
 ## Design principles
 
 - **Mobile first:** on phones, the interface expands to almost the full viewport.
-- **Constellation navigation:** sections are arranged as horizontal nodes instead of a left sidebar.
-- **One responsive system:** desktop gains space without switching to a different navigation model.
-- **Touch-ready controls:** primary interactive targets are designed around 44 px hit areas.
+- **Quiet visual language:** graphite surfaces, restrained mint accent, and minimal borders.
+- **Horizontal navigation:** no conventional left sidebar; tabs remain easy to reach on touch screens.
+- **Clear hierarchy:** larger page titles, readable descriptions, and section dividers instead of nested cards.
+- **Responsive layout:** phone-sized viewports use a near-full-screen window.
 - **No generic floating launcher:** minimize turns the interface into a branded Starclipse capsule.
 - **No external UI framework required.**
 
@@ -26,12 +27,12 @@ local Starclipse = loadstring(game:HttpGet(
 
 local Window = Starclipse.new({
     Name = "Starclipse",
-    Subtitle = "CONTROL SPACE",
+    Subtitle = "CONTROL CENTER",
 })
 
 local Home = Window:AddTab({
     Title = "Home",
-    Description = "Your controls, in one place.",
+    Description = "Your controls, arranged in one clear space.",
 })
 
 local section = Home:AddSection({
@@ -115,10 +116,10 @@ section:Input({
 
 - `Name` — header title.
 - `Subtitle` — short product descriptor.
-- `Size` — desktop base size; defaults to 960×680.
+- `Size` — desktop base size; defaults to 920×640.
 - `Theme` — partial theme override.
 - `ToggleKey` — desktop visibility key; defaults to `Enum.KeyCode.RightShift`.
 
 ## Quality status
 
-The redesign has been committed to the repository. It has **not yet been runtime-tested in Roblox Studio or on a phone**. The included `Test-Loadstring.lua` checks loading and API state, but device layout, executor compatibility, touch gestures, and dropdown clipping still need real-device QA.
+The redesign has been committed to the repository. It has **not yet been runtime-tested in Roblox Studio or on a physical phone**. The included `Test-Loadstring.lua` checks loading and API state, but device layout, executor compatibility, touch gestures, and dropdown clipping still need real-device QA.

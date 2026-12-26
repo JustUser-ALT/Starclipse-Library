@@ -1,14 +1,15 @@
 # Starclipse UI
 
-**Starclipse Studio Edition 1.0.0** is a responsive Roblox UI framework written in Luau. It uses a calm graphite palette, a compact horizontal tab strip, spacious typography, low-noise control rows, and a branded minimized capsule.
+**Starclipse Studio Edition 1.1.0** is a responsive Roblox UI framework written in Luau. It uses a calm graphite palette, a compact horizontal tab strip, spacious typography, low-noise control rows, and a branded minimized capsule.
 
 ## Design principles
 
 - **Mobile first:** on phones, the interface expands to almost the full viewport.
 - **Quiet visual language:** graphite surfaces, restrained mint accent, and minimal borders.
 - **Horizontal navigation:** no conventional left sidebar; tabs remain easy to reach on touch screens.
-- **Clear hierarchy:** larger page titles, readable descriptions, and section dividers instead of nested cards.
-- **Responsive layout:** phone-sized viewports use a near-full-screen window.
+- **Dashboard composition:** sections flow into two balanced columns on desktop instead of one long stack.
+- **Mobile reflow:** the same sections become a single readable column on phone-sized viewports.
+- **Distinct modules:** numbered section headers, clearer grouping, and flatter control rows.
 - **No generic floating launcher:** minimize turns the interface into a branded Starclipse capsule.
 - **No external UI framework required.**
 
@@ -122,4 +123,4 @@ section:Input({
 
 ## Quality status
 
-The redesign has been committed to the repository. It has **not yet been runtime-tested in Roblox Studio or on a physical phone**. The included `Test-Loadstring.lua` checks loading and API state, but device layout, executor compatibility, touch gestures, and dropdown clipping still need real-device QA.
+The 1.1.0 dashboard redesign has been committed to the repository. It has **not yet been runtime-tested in Roblox Studio or on a physical phone**. The included `Test-Loadstring.lua` checks loading and API state, but device layout, executor compatibility, touch gestures, and dropdown clipping still need real-device QA.

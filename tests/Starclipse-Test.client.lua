@@ -961,7 +961,7 @@ Cube.Material = Enum.Material.Neon
 Layout:Viewport({
     Object = Cube,
     Height = 180,
-    Interactive = true,
+    Interactive = false,
 })
 
 Status:Warning({
@@ -1291,6 +1291,16 @@ Manage:Button({
 })
 
 local WindowBox = AddBox(Settings, "Window")
+
+WindowBox:Segmented({
+    Title = "Dock System",
+    Content = "2 keeps the sidebar. 3 moves tab navigation to the bottom dock.",
+    Options = { "2", "3" },
+    Value = tostring(Window.Dock or 2),
+    OnChange = function(value)
+        Window:SetDock(value)
+    end,
+})
 
 WindowBox:Dropdown({
     Title = "Theme",

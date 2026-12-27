@@ -130,135 +130,153 @@ local Data = AddTab("Data", "Graph and Table.", "solar:chart-bold-duotone", "New
 local Settings = AddTab("Settings", "Favorites, presets, keys and themes.", "solar:settings-bold")
 local Premium = AddTab("Premium", "Lock with a key.", "solar:lock-bold", "Pro")
 
-local TwoColumnRow, TwoColumnElements = Starclipse.Layout.CreateColumns(Layout, 2, {
-    Gap = 10,
-    Columns = {
-        {
-            Title = "Movement",
-            Elements = {
-                {
-                    Type = "Paragraph",
-                    Properties = {
-                        Title = "Character movement",
-                        Content = "Movement options and speed controls.",
-                        Icon = "solar:running-bold",
+local TwoColumnOk, TwoColumnError = pcall(function()
+    local TwoColumnRow, TwoColumnElements = Starclipse.Layout.CreateColumns(Layout, 2, {
+        Gap = 10,
+        Columns = {
+            {
+                Title = "Movement",
+                Elements = {
+                    {
+                        Type = "Paragraph",
+                        Properties = {
+                            Title = "Character movement",
+                            Content = "Movement options and speed controls.",
+                            Icon = "solar:running-bold",
+                        },
+                    },
+                    {
+                        Type = "Switch",
+                        Properties = {
+                            Title = "Auto Run",
+                            Content = "Enable automatic running.",
+                            Value = false,
+                            OnSwitch = function(value)
+                                print("Auto Run:", value)
+                            end,
+                        },
                     },
                 },
-                {
-                    Type = "Switch",
-                    Properties = {
-                        Title = "Auto Run",
-                        Content = "Enable automatic running.",
-                        Value = false,
-                        OnSwitch = function(value)
-                            print("Auto Run:", value)
-                        end,
+            },
+            {
+                Title = "Combat",
+                Elements = {
+                    {
+                        Type = "Paragraph",
+                        Properties = {
+                            Title = "Combat settings",
+                            Content = "Combat-related actions and options.",
+                            Icon = "solar:shield-bold",
+                        },
+                    },
+                    {
+                        Type = "Button",
+                        Properties = {
+                            Title = "Test Action",
+                            Content = "Run a sample action.",
+                            OnClick = function()
+                                Notify("Combat", "The action was triggered.")
+                            end,
+                        },
                     },
                 },
             },
         },
-        {
-            Title = "Combat",
-            Elements = {
-                {
-                    Type = "Paragraph",
-                    Properties = {
-                        Title = "Combat settings",
-                        Content = "Combat-related actions and options.",
-                        Icon = "solar:shield-bold",
-                    },
-                },
-                {
-                    Type = "Button",
-                    Properties = {
-                        Title = "Test Action",
-                        Content = "Run a sample action.",
-                        OnClick = function()
-                            Notify("Combat", "The action was triggered.")
-                        end,
-                    },
-                },
-            },
-        },
-    },
-})
+    })
+end)
 
-local ThreeColumnRow, ThreeColumnElements = Starclipse.Layout.CreateColumns(Layout, 3, {
-    Gap = 8,
-    Columns = {
-        {
-            Title = "Player",
-            Elements = {
-                {
-                    Type = "Paragraph",
-                    Properties = {
-                        Title = "Player options",
-                        Content = "Character settings.",
-                        Icon = "solar:user-bold",
+local ThreeColumnOk, ThreeColumnError = pcall(function()
+    
+    
+    local ThreeColumnRow, ThreeColumnElements = Starclipse.Layout.CreateColumns(Layout, 3, {
+        Gap = 8,
+        Columns = {
+            {
+                Title = "Player",
+                Elements = {
+                    {
+                        Type = "Paragraph",
+                        Properties = {
+                            Title = "Player options",
+                            Content = "Character settings.",
+                            Icon = "solar:user-bold",
+                        },
+                    },
+                    {
+                        Type = "Switch",
+                        Properties = {
+                            Title = "Enabled",
+                            Value = false,
+                            OnSwitch = function(value)
+                                print("Player enabled:", value)
+                            end,
+                        },
                     },
                 },
-                {
-                    Type = "Switch",
-                    Properties = {
-                        Title = "Enabled",
-                        Value = false,
-                        OnSwitch = function(value)
-                            print("Player enabled:", value)
-                        end,
+            },
+            {
+                Title = "World",
+                Elements = {
+                    {
+                        Type = "Paragraph",
+                        Properties = {
+                            Title = "World options",
+                            Content = "Environment settings.",
+                            Icon = "solar:planet-bold",
+                        },
+                    },
+                    {
+                        Type = "Button",
+                        Properties = {
+                            Title = "Refresh",
+                            OnClick = function()
+                                Notify("World", "World options refreshed.")
+                            end,
+                        },
+                    },
+                },
+            },
+            {
+                Title = "Utility",
+                Elements = {
+                    {
+                        Type = "Paragraph",
+                        Properties = {
+                            Title = "Utility tools",
+                            Content = "Small helper controls.",
+                            Icon = "solar:widget-5-bold",
+                        },
+                    },
+                    {
+                        Type = "Slider",
+                        Properties = {
+                            Title = "Amount",
+                            Value = 50,
+                            Min = 0,
+                            Max = 100,
+                            Step = 1,
+                            OnChange = function(value)
+                                print("Utility amount:", value)
+                            end,
+                        },
                     },
                 },
             },
         },
-        {
-            Title = "World",
-            Elements = {
-                {
-                    Type = "Paragraph",
-                    Properties = {
-                        Title = "World options",
-                        Content = "Environment settings.",
-                        Icon = "solar:planet-bold",
-                    },
-                },
-                {
-                    Type = "Button",
-                    Properties = {
-                        Title = "Refresh",
-                        OnClick = function()
-                            Notify("World", "World options refreshed.")
-                        end,
-                    },
-                },
-            },
-        },
-        {
-            Title = "Utility",
-            Elements = {
-                {
-                    Type = "Paragraph",
-                    Properties = {
-                        Title = "Utility tools",
-                        Content = "Small helper controls.",
-                        Icon = "solar:widget-5-bold",
-                    },
-                },
-                {
-                    Type = "Slider",
-                    Properties = {
-                        Title = "Amount",
-                        Value = 50,
-                        Min = 0,
-                        Max = 100,
-                        Step = 1,
-                        OnChange = function(value)
-                            print("Utility amount:", value)
-                        end,
-                    },
-                },
-            },
-        },
-    },
-})
+    })
+end)
+
+if not TwoColumnOk or not ThreeColumnOk then
+    local Errors = {}
+    if not TwoColumnOk then
+        table.insert(Errors, "2-column layout: " .. tostring(TwoColumnError))
+    end
+    if not ThreeColumnOk then
+        table.insert(Errors, "3-column layout: " .. tostring(ThreeColumnError))
+    end
+    Notify("Layout initialization failed", table.concat(Errors, "\n"), "solar:danger-triangle-bold")
+end
+
 
 local StarclipsePanel = Starclipse.Status.CreatePanel(Status, {
     Title = "Starclipse Status",
@@ -1343,6 +1361,29 @@ Manage:Button({
     Content = "This finds anything. Uses Window:Search()",
     OnClick = function()
         Window:Search()
+    end,
+})
+
+Manage:Button({
+    Title = "Close Hub",
+    Content = "Destroys the hub interface and test-created objects.",
+    Icon = "lucide:x",
+    OnClick = function()
+        if Cube and Cube.Parent then
+            Cube:Destroy()
+        end
+        if Window.ActiveTour and Window.ActiveTour.End then
+            Window.ActiveTour:End()
+        end
+        if Window.Flash and Window.Flash.Parent then
+            Window.Flash:Destroy()
+        end
+        if Window.DockFrame and Window.DockFrame.Parent then
+            Window.DockFrame:Destroy()
+        end
+        if Window.Holder and Window.Holder.Parent then
+            Window.Holder:Destroy()
+        end
     end,
 })
 

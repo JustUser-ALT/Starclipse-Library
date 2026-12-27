@@ -1,4 +1,24 @@
+local GuiRoots = { game:GetService("CoreGui"), game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") }
+
+pcall(function()
+    local HiddenGui = gethui and gethui()
+    if typeof(HiddenGui) == "Instance" then
+        table.insert(GuiRoots, HiddenGui)
+    end
+end)
+
+for _, root in ipairs(GuiRoots) do
+    for _, name in ipairs({ "StarclipseHub", "WindUI" }) do
+        local oldGui = root:FindFirstChild(name)
+        if oldGui then
+            oldGui:Destroy()
+        end
+    end
+end
+
 local WindUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/JustUser-ALT/Starclipse-Library/main/Starclipse.lua?cache=" .. tostring(os.clock())))()
+WindUI.ScreenGui.Name = "StarclipseHub"
+WindUI.ScreenGui.DisplayOrder = 1000000
 local Starclipse = WindUI.Starclipse
 
 local AccentColor = "Primary"

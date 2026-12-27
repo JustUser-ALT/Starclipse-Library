@@ -32,7 +32,7 @@ function Layout.CreateColumns(parent, count, options)
         if definition.Title then
             column:Label({
                 Text = definition.Title,
-                Weight = "Semibold",
+                Weight = "SemiBold",
                 TextColor = options.TitleColor or "Foreground",
                 IsPadding = true,
             })

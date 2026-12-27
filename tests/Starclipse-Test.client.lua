@@ -42,6 +42,34 @@ if UseKeySystem then
     end
 end
 
+local Window = WindUI:Window({
+    Title = "Starclipse",
+    Image = ScriptImage,
+    Icon = "solar:moon-stars-bold",
+    IconColor = AccentColor,
+    AccentColor = AccentColor,
+    AccentForegroundColor = AccentForegroundColor,
+
+    IsRefraction = true,
+
+    SidebarOnlyIcon = false,
+
+    Dock = 2,
+
+    Tour = false,
+
+    Config = {
+        Path = "StarclipseLibrary",
+        AutoSave = true,
+        AutoLoad = true,
+    },
+
+    User = {
+        Enabled = true,
+        Anonymous = false,
+    },
+})
+
 local CloseGui = Instance.new("ScreenGui")
 CloseGui.Name = "StarclipseCloseControl"
 CloseGui.ResetOnSpawn = false
@@ -94,34 +122,6 @@ local function CloseStarclipse()
 end
 
 CloseButton.Activated:Connect(CloseStarclipse)
-
-local Window = WindUI:Window({
-    Title = "Starclipse",
-    Image = ScriptImage,
-    Icon = "solar:moon-stars-bold",
-    IconColor = AccentColor,
-    AccentColor = AccentColor,
-    AccentForegroundColor = AccentForegroundColor,
-
-    IsRefraction = true,
-
-    SidebarOnlyIcon = false,
-
-    Dock = 2,
-
-    Tour = false,
-
-    Config = {
-        Path = "StarclipseLibrary",
-        AutoSave = true,
-        AutoLoad = true,
-    },
-
-    User = {
-        Enabled = true,
-        Anonymous = false,
-    },
-})
 
 Window:SetProfile({
     Description = "Starclipse Library feature test.",

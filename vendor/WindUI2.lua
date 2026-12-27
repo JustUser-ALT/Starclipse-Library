@@ -2727,7 +2727,7 @@ local Palette=ai:New{Icon='solar:palette-2-bold',Size=Button,IconSize=16,Parent=
 	if os.clock()-MenuClosed>0.5 then Menu:Open()end
 end}
 Palette.HolderFrame.LayoutOrder=1
-local Toggle=ai:New{Icon='solar:panel-right-outline',Size=Button,IconSize=16,Parent=Actions,Window=k,OnClick=function()k:ToggleSidebar()end}
+local Toggle=ai:New{Icon='solar:panel-right-outline',Size=Button,IconSize=16,Parent=Actions,Window=k,OnClick=function()k:SetDock(k.Dock==3 and 2 or 3)end}
 
 k.SidebarToggle=Toggle Toggle.HolderFrame.LayoutOrder=2
 Toggle.HolderFrame.Visible=not k.SidebarOnlyIcon

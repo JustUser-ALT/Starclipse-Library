@@ -1406,6 +1406,11 @@ Manage:Button({
 
 local AppearanceBox = AddBox(Settings, "Appearance")
 
+AppearanceBox:Paragraph({
+    Title = "UI Scale",
+    Content = "Changes the overall size of the hub.",
+})
+
 local ScaleValueLabel = AppearanceBox:Label({
     Text = "100%",
     Weight = "Medium",
@@ -1414,8 +1419,6 @@ local ScaleValueLabel = AppearanceBox:Label({
 })
 
 AppearanceBox:Slider({
-    Title = "UI Scale",
-    Content = "Changes the overall size of the hub.",
     Value = WindUI.Creator.UIScale or 1,
     Min = 0.65,
     Max = 1.25,

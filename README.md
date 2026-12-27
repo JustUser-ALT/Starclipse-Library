@@ -36,10 +36,13 @@ Available themes: `Starclipse`, `Nebula`, `Aurora`, `Crimson`, `Lunar`.
 ```lua
 Starclipse.SetTheme("Lunar")
 
-local row, columns = Starclipse.Layout.CreateColumns(MainTab, 3)
-columns[1]:Paragraph({ Title = "First", Content = "Column one" })
-columns[2]:Paragraph({ Title = "Second", Content = "Column two" })
-columns[3]:Paragraph({ Title = "Third", Content = "Column three" })
+local row, columns = Starclipse.Layout.CreateColumns(MainTab, 3, {
+    Columns = {
+        { Type = "Paragraph", Properties = { Title = "First", Content = "Column one" } },
+        { Type = "Paragraph", Properties = { Title = "Second", Content = "Column two" } },
+        { Type = "Paragraph", Properties = { Title = "Third", Content = "Column three" } },
+    },
+})
 
 local panel = Starclipse.Status.CreatePanel(StatusTab, {
     Title = "Session Status",

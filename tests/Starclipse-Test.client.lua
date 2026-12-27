@@ -283,7 +283,7 @@ local function ResizeWindowForColumns()
     local camera = workspace.CurrentCamera
     local scale = WindUI.Creator.UIScale or 1
     local availableWidth = camera and (camera.ViewportSize.X / scale - 32) or BaseWindowSize.X * 1.5
-    local width = ThreeColumnsEnabled and math.min(BaseWindowSize.X * 1.5, availableWidth) or BaseWindowSize.X
+    local width = math.min(BaseWindowSize.X * (ThreeColumnsEnabled and 1.5 or 1), availableWidth)
     local height = BaseWindowSize.Y
 
     Window:SetSize(Vector2.new(width, height))

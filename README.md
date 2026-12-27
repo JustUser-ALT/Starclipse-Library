@@ -1,126 +1,61 @@
-# Starclipse UI
+# Starclipse Library
 
-**Starclipse Studio Edition 1.1.0** is a responsive Roblox UI framework written in Luau. It uses a calm graphite palette, a compact horizontal tab strip, spacious typography, low-noise control rows, and a branded minimized capsule.
+Starclipse Library bundles the Forked WindUI V2 runtime and adds the Starclipse theme system and modular helpers.
 
-## Design principles
-
-- **Mobile first:** on phones, the interface expands to almost the full viewport.
-- **Quiet visual language:** graphite surfaces, restrained mint accent, and minimal borders.
-- **Horizontal navigation:** no conventional left sidebar; tabs remain easy to reach on touch screens.
-- **Dashboard composition:** sections flow into two balanced columns on desktop instead of one long stack.
-- **Mobile reflow:** the same sections become a single readable column on phone-sized viewports.
-- **Distinct modules:** numbered section headers, clearer grouping, and flatter control rows.
-- **No generic floating launcher:** minimize turns the interface into a branded Starclipse capsule.
-- **No external UI framework required.**
-
-## Runtime
-
-- Roblox LocalScript
-- Compatible executor environments where `gethui()` and `loadstring` are available
-- Luau
-
-## Loadstring
+## Loader
 
 ```lua
-local Starclipse = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/JustUser-ALT/Starclipse-Library/main/Starclipse.lua"
-))()
+local WindUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/JustUser-ALT/Starclipse-Library/main/Starclipse.lua?cache=" .. tostring(os.clock())))()
+local Starclipse = WindUI.Starclipse
+```
 
-local Window = Starclipse.new({
-    Name = "Starclipse",
-    Subtitle = "CONTROL CENTER",
+The loader uses a per-execution cache key and initializes the default Starclipse palette.
+
+## Included runtime
+
+The bundled runtime is the `windUI2` build from `IsnowDev7/Wind2`, pinned to commit `b8111ca5365888b59dd846c9871b61ed8afa2ba0`. The vendor file is preserved as a byte-identical copy of that upstream blob.
+
+The bundled WindUI runtime includes windows, tabs, element groups, forms, cards, notifications, island alerts, notification history, island progress, timers, rings, steps, console, charts, tables, dialogs, key systems, localization, configuration, favorites, presets, keybinds, and theme editing.
+
+## Starclipse modules
+
+| Module | Purpose |
+| --- | --- |
+| `Theme.lua` | Imports the original Eclipse, Nebula, Aurora, Crimson, and Lunar palettes and registers them with WindUI. |
+| `Layout.lua` | Creates two-column and three-column HStack layouts. |
+| `Notifications.lua` | Exposes notification, island alert, island progress, history, and notification limit helpers. |
+| `Status.lua` | Builds grouped status panels with optional stats, progress bars, rings, timers, and steps. |
+| `init.lua` | Attaches the modules to `WindUI.Starclipse`. |
+
+Default theme name: `Starclipse` (the original `Eclipse` palette).
+
+Available themes: `Starclipse`, `Nebula`, `Aurora`, `Crimson`, `Lunar`.
+
+## Examples
+
+```lua
+Starclipse.SetTheme("Lunar")
+
+local row, columns = Starclipse.Layout.CreateColumns(MainTab, 3)
+columns[1]:Paragraph({ Title = "First", Content = "Column one" })
+columns[2]:Paragraph({ Title = "Second", Content = "Column two" })
+columns[3]:Paragraph({ Title = "Third", Content = "Column three" })
+
+local panel = Starclipse.Status.CreatePanel(StatusTab, {
+    Title = "Session Status",
+    Progress = { Title = "Progress", Value = 65, Min = 0, Max = 100 },
+    Ring = { Title = "Cooldown", Value = 75 },
+    Timer = { Title = "Elapsed", CountUp = true, Compact = true },
+    Steps = { Title = "Steps", Steps = { "Connect", "Run", "Complete" } },
 })
 
-local Home = Window:AddTab({
-    Title = "Home",
-    Description = "Your controls, arranged in one clear space.",
-})
-
-local section = Home:AddSection({
-    Title = "Quick controls",
-    Description = "A compact group of actions and settings.",
-})
-
-section:Button({
-    Title = "Example action",
-    ButtonText = "Execute",
-    Callback = function()
-        Window:Notify({
-            Title = "Starclipse",
-            Content = "The action was executed.",
-        })
-    end,
-})
-
-section:Toggle({
-    Title = "Enable feature",
-    Default = false,
-    Callback = function(enabled)
-        print("Enabled:", enabled)
-    end,
-})
-
-section:Slider({
-    Title = "Intensity",
-    Min = 0,
-    Max = 100,
-    Default = 35,
-    Step = 5,
-    Callback = function(value)
-        print("Intensity:", value)
-    end,
-})
-
-section:Dropdown({
-    Title = "Mode",
-    Options = { "Balanced", "Performance", "Quality" },
-    Default = "Balanced",
-    Callback = function(value)
-        print("Mode:", value)
-    end,
-})
-
-section:Input({
-    Title = "Player name",
-    Placeholder = "Type here...",
-    Callback = function(value, enterPressed)
-        print(value, enterPressed)
-    end,
+Starclipse.Notifications.Alert({
+    Title = "Boss",
+    Content = "Spawned",
+    Icon = "solar:bolt-bold",
 })
 ```
 
-## Navigation and window controls
+## Test
 
-- The default desktop toggle key is `RightShift`.
-- On mobile, use the built-in minimize control. The window collapses into the branded capsule; tap it to restore the interface.
-- The close control destroys the interface and disconnects window-level listeners.
-- The interface detects phone-sized viewports and changes its geometry automatically.
-
-## API
-
-| Method | Description |
-| --- | --- |
-| `Starclipse.new(options)` | Creates the responsive window. |
-| `Window:AddTab(options)` | Adds a node to the constellation navigation. |
-| `Tab:AddSection(options)` | Adds a content panel to the active space. |
-| `Section:Button(options)` | Action button with protected callback. |
-| `Section:Toggle(options)` | Toggle; returns `Get()` and `Set(value)`. |
-| `Section:Slider(options)` | Numeric slider; returns `Get()` and `Set(value)`. |
-| `Section:Dropdown(options)` | Selection menu; returns `Get()` and `Set(value)`. |
-| `Section:Input(options)` | Text input; returns the TextBox instance. |
-| `Window:Notify(options)` | Displays a stacked notification. |
-| `Window:Destroy()` | Disconnects window-level listeners and removes the UI. |
-
-## Options
-
-`Starclipse.new(options)` supports:
-
-- `Name` — header title.
-- `Subtitle` — short product descriptor.
-- `Size` — desktop base size; defaults to 920×640.
-- `Theme` — partial theme override.
-- `ToggleKey` — desktop visibility key; defaults to `Enum.KeyCode.RightShift`.
-
-## Quality status
-
-The 1.1.0 dashboard redesign has been committed to the repository. It has **not yet been runtime-tested in Roblox Studio or on a physical phone**. The included `Test-Loadstring.lua` checks loading and API state, but device layout, executor compatibility, touch gestures, and dropdown clipping still need real-device QA.
+The single comprehensive test script is `tests/Starclipse-Test.client.lua`. It is based on the Forked WindUI example and also exercises the Starclipse theme, two-column and three-column layouts, status panel, island widgets, and notification helpers.

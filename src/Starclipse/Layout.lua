@@ -63,6 +63,7 @@ function Layout.CreateColumns(parent, count, options)
 
             local properties = table.clone(elementDefinition.Properties or {})
             if methodName == "Slider" or methodName == "RangeSlider" then
+                properties.FullWidth = true
                 properties.Width = UDim.new(1, 0)
             end
             elements[index][elementIndex] = method(column, properties)

@@ -74,6 +74,9 @@ local Window = WindUI:Window({
 
     SidebarOnlyIcon = false,
 
+    MinSize = Vector2.new(280, 200),
+    MaxSize = Vector2.new(900, 480),
+
     Dock = 2,
 
     Tour = false,
@@ -1403,16 +1406,24 @@ Manage:Button({
 
 local AppearanceBox = AddBox(Settings, "Appearance")
 
+local ScaleValueLabel = AppearanceBox:Label({
+    Text = "100%",
+    Weight = "Medium",
+    TextColor = "SecondaryForeground",
+    IsPadding = true,
+})
+
 AppearanceBox:Slider({
     Title = "UI Scale",
     Content = "Changes the overall size of the hub.",
-    Value = WindUI.Creator.UIScale,
+    Value = WindUI.Creator.UIScale or 1,
     Min = 0.65,
     Max = 1.25,
     Step = 0.05,
-    Width = UDim.new(1, 0),
+    FullWidth = true,
     OnChange = function(value)
         WindUI.Creator:SetUIScale(value)
+        ScaleValueLabel:Set(tostring(math.round(value * 100)) .. "%")
         ResizeWindowForColumns()
     end,
 })

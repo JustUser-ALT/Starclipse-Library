@@ -6,19 +6,6 @@ local AccentForegroundColor = "PrimaryForeground"
 
 local ScriptImage = "https://i.imgur.com/kd65fBV.jpeg"
 
-WindUI:Localization({
-    AccentColor = AccentColor,
-    AccentForegroundColor = AccentForegroundColor,
-
-    AutoTranslate = false,
-
-    Keep = { "Starclipse" },
-
-    OnContinue = function(language)
-        print("Language:", language)
-    end,
-}):Wait()
-
 local UseKeySystem = false
 
 if UseKeySystem then
@@ -69,7 +56,7 @@ local Window = WindUI:Window({
 
     Dock = 2,
 
-    Tour = true,
+    Tour = false,
 
     Config = {
         Path = "StarclipseLibrary",
@@ -146,19 +133,24 @@ local Premium = AddTab("Premium", "Lock with a key.", "solar:lock-bold", "Pro")
 local TwoColumnRow, TwoColumnElements = Starclipse.Layout.CreateColumns(Layout, 2, {
     Columns = {
         {
-            Type = "Paragraph",
+            Type = "Switch",
             Properties = {
-                Title = "Two Column Layout",
-                Content = "First column",
-                Icon = "solar:widget-5-bold",
+                Title = "Two Column Switch",
+                Content = "First column control",
+                Value = false,
+                OnSwitch = function(value)
+                    print("Two Column Switch:", value)
+                end,
             },
         },
         {
-            Type = "Paragraph",
+            Type = "Button",
             Properties = {
-                Title = "Second Column",
-                Content = "Second column",
-                Icon = "solar:widget-2-bold",
+                Title = "Two Column Button",
+                Content = "Second column control",
+                OnClick = function()
+                    Notify("Two Column Button", "The second column is interactive.")
+                end,
             },
         },
     },
@@ -167,27 +159,38 @@ local TwoColumnRow, TwoColumnElements = Starclipse.Layout.CreateColumns(Layout, 
 local ThreeColumnRow, ThreeColumnElements = Starclipse.Layout.CreateColumns(Layout, 3, {
     Columns = {
         {
-            Type = "Paragraph",
+            Type = "Switch",
             Properties = {
                 Title = "Column One",
-                Content = "Three-column layout",
-                Icon = "solar:widget-2-bold",
+                Content = "Switch control",
+                Value = false,
+                OnSwitch = function(value)
+                    print("Column One Switch:", value)
+                end,
             },
         },
         {
-            Type = "Paragraph",
+            Type = "Button",
             Properties = {
                 Title = "Column Two",
-                Content = "Three-column layout",
-                Icon = "solar:widget-2-bold",
+                Content = "Button control",
+                OnClick = function()
+                    Notify("Three Columns", "The middle column button works.")
+                end,
             },
         },
         {
-            Type = "Paragraph",
+            Type = "Slider",
             Properties = {
                 Title = "Column Three",
-                Content = "Three-column layout",
-                Icon = "solar:widget-2-bold",
+                Content = "Slider control",
+                Value = 50,
+                Min = 0,
+                Max = 100,
+                Step = 1,
+                OnChange = function(value)
+                    print("Column Three Slider:", value)
+                end,
             },
         },
     },

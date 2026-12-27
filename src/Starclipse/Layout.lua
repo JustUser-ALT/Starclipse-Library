@@ -62,9 +62,19 @@ function Layout.CreateColumns(parent, count, options)
             end
 
             local properties = table.clone(elementDefinition.Properties or {})
-            if methodName == "Slider" or methodName == "RangeSlider" then
+            if methodName == "Slider" then
+                if properties.Title or properties.Content then
+                    column:Paragraph({
+                        Title = properties.Title,
+                        Content = properties.Content,
+                        Icon = properties.Icon,
+                    })
+                end
+                properties.Title = nil
+                properties.Content = nil
+                properties.Icon = nil
                 properties.FullWidth = true
-                properties.Width = UDim.new(1, 0)
+                properties.Width = nil
             end
             elements[index][elementIndex] = method(column, properties)
         end

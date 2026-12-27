@@ -143,38 +143,54 @@ local Data = AddTab("Data", "Graph and Table.", "solar:chart-bold-duotone", "New
 local Settings = AddTab("Settings", "Favorites, presets, keys and themes.", "solar:settings-bold")
 local Premium = AddTab("Premium", "Lock with a key.", "solar:lock-bold", "Pro")
 
-local TwoColumnRow, TwoColumnGroups = Starclipse.Layout.CreateColumns(Layout, 2)
-
-TwoColumnGroups[1]:Paragraph({
-    Title = "Two Column Layout",
-    Content = "First column",
-    Icon = "solar:columns-2-bold",
+local TwoColumnRow, TwoColumnElements = Starclipse.Layout.CreateColumns(Layout, 2, {
+    Columns = {
+        {
+            Type = "Paragraph",
+            Properties = {
+                Title = "Two Column Layout",
+                Content = "First column",
+                Icon = "solar:widget-5-bold",
+            },
+        },
+        {
+            Type = "Paragraph",
+            Properties = {
+                Title = "Second Column",
+                Content = "Second column",
+                Icon = "solar:widget-2-bold",
+            },
+        },
+    },
 })
 
-TwoColumnGroups[2]:Paragraph({
-    Title = "Second Column",
-    Content = "Second column",
-    Icon = "solar:layout-grid-bold",
-})
-
-local ThreeColumnRow, ThreeColumnGroups = Starclipse.Layout.CreateColumns(Layout, 3)
-
-ThreeColumnGroups[1]:Paragraph({
-    Title = "Column One",
-    Content = "Three-column layout",
-    Icon = "solar:widget-2-bold",
-})
-
-ThreeColumnGroups[2]:Paragraph({
-    Title = "Column Two",
-    Content = "Three-column layout",
-    Icon = "solar:widget-2-bold",
-})
-
-ThreeColumnGroups[3]:Paragraph({
-    Title = "Column Three",
-    Content = "Three-column layout",
-    Icon = "solar:widget-2-bold",
+local ThreeColumnRow, ThreeColumnElements = Starclipse.Layout.CreateColumns(Layout, 3, {
+    Columns = {
+        {
+            Type = "Paragraph",
+            Properties = {
+                Title = "Column One",
+                Content = "Three-column layout",
+                Icon = "solar:widget-2-bold",
+            },
+        },
+        {
+            Type = "Paragraph",
+            Properties = {
+                Title = "Column Two",
+                Content = "Three-column layout",
+                Icon = "solar:widget-2-bold",
+            },
+        },
+        {
+            Type = "Paragraph",
+            Properties = {
+                Title = "Column Three",
+                Content = "Three-column layout",
+                Icon = "solar:widget-2-bold",
+            },
+        },
+    },
 })
 
 local StarclipsePanel = Starclipse.Status.CreatePanel(Status, {
@@ -756,6 +772,7 @@ Messages:Button({
     Content = "Sets the notification history limit.",
     Icon = "solar:settings-bold",
     OnClick = function()
+        Starclipse.Notifications.SetStyle("Island")
         Starclipse.Notifications.SetLimit(8)
         print("Notification history limit:", #Starclipse.Notifications.GetHistory())
     end,

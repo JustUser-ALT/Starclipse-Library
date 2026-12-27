@@ -2483,7 +2483,20 @@ DynamicShape(k.Radius-k.Padding,'Squircle',{Size=UDim2.new(1,-k.Padding*2,1,-k.P
 Padding,'SquircleSubtract',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},ZIndex=999999999})}),
 GlassEdge{Radius=k.Radius-k.Padding,Name='GlassRim',Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ZIndex=1000}
 ,af:DynamicShape(k.Radius,'SquircleStroke_Inner_'..k.Padding,{Size=UDim2.new(1,0,1,0),AnchorPoint=Vector2.new(0.5,0.5),
-Position=UDim2.new(0.5,0,0.5,0),ZIndex=999,ThemeTag={ImageColor3='Background'}})})})}),k.User if D and D~={}then
+Position=UDim2.new(0.5,0,0.5,0),ZIndex=999,ThemeTag={ImageColor3='Background'}})})})})
+
+function k.SetSize(am,Size)
+    local Width=math.clamp(math.round(Size.X),k.MinSize.X,k.MaxSize.X)
+    local Height=math.clamp(math.round(Size.Y),k.MinSize.Y,k.MaxSize.Y)
+    k.Size=Vector2.new(Width,Height)
+    C.Size=UDim2.fromOffset(Width,Height)
+    if not k.Docked then
+        s.Position=UDim2.new(0.5,-Width/2,0.5,-Height/2)
+    end
+    return am
+end
+
+,k.User if D and D~={}then
 function D.SetEnabled(E,F)D.Enabled=F z.Visible=F C.Content.Sidebar.TabsHolder.Scroll.UIPadding.PaddingBottom=UDim.new(0
 ,F and y or k.Padding)end function D.SetAnonymous(E,F)D.Anonymous=F task.spawn(function()z.Background.User.Icon.Image=af
 .Services.Players:GetUserThumbnailAsync(F and 1 or af.Services.Players.LocalPlayer.UserId,Enum.ThumbnailType.HeadShot,

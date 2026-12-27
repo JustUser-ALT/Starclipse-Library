@@ -2483,7 +2483,7 @@ DynamicShape(k.Radius-k.Padding,'Squircle',{Size=UDim2.new(1,-k.Padding*2,1,-k.P
 Padding,'SquircleSubtract',{Size=UDim2.new(1,0,1,0),ThemeTag={ImageColor3='Background'},ZIndex=999999999})}),
 GlassEdge{Radius=k.Radius-k.Padding,Name='GlassRim',Size=UDim2.new(1,-k.Padding*2,1,-k.Padding*2),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),ZIndex=1000}
 ,af:DynamicShape(k.Radius,'SquircleStroke_Inner_'..k.Padding,{Size=UDim2.new(1,0,1,0),AnchorPoint=Vector2.new(0.5,0.5),
-Position=UDim2.new(0.5,0,0.5,0),ZIndex=999,ThemeTag={ImageColor3='Background'}})})})})
+Position=UDim2.new(0.5,0,0.5,0),ZIndex=999,ThemeTag={ImageColor3='Background'}})})})}),k.User
 
 function k.SetSize(am,Size)
     local Width=math.clamp(math.round(Size.X),k.MinSize.X,k.MaxSize.X)
@@ -2496,7 +2496,7 @@ function k.SetSize(am,Size)
     return am
 end
 
-,k.User if D and D~={}then
+if D and D~={}then
 function D.SetEnabled(E,F)D.Enabled=F z.Visible=F C.Content.Sidebar.TabsHolder.Scroll.UIPadding.PaddingBottom=UDim.new(0
 ,F and y or k.Padding)end function D.SetAnonymous(E,F)D.Anonymous=F task.spawn(function()z.Background.User.Icon.Image=af
 .Services.Players:GetUserThumbnailAsync(F and 1 or af.Services.Players.LocalPlayer.UserId,Enum.ThumbnailType.HeadShot,

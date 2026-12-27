@@ -1407,6 +1407,7 @@ AppearanceBox:Slider({
     Width = UDim.new(1, 0),
     OnChange = function(value)
         WindUI.Creator:SetUIScale(value)
+        ResizeWindowForColumns()
     end,
 })
 

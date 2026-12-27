@@ -295,7 +295,7 @@ local function ResizeWindowForColumns()
         background.Size = UDim2.fromOffset(width, height)
     end
 
-    if holder then
+    if holder and not Window.Docked then
         holder.Position = UDim2.new(0.5, -width / 2, 0.5, -height / 2)
     end
 end

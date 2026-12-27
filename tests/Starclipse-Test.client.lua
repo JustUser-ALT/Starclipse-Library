@@ -42,6 +42,59 @@ if UseKeySystem then
     end
 end
 
+local CloseGui = Instance.new("ScreenGui")
+CloseGui.Name = "StarclipseCloseControl"
+CloseGui.ResetOnSpawn = false
+CloseGui.IgnoreGuiInset = false
+CloseGui.DisplayOrder = 10000
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Name = "CloseHub"
+CloseButton.AnchorPoint = Vector2.new(1, 0)
+CloseButton.Position = UDim2.new(1, -12, 0, 72)
+CloseButton.Size = UDim2.fromOffset(38, 38)
+CloseButton.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
+CloseButton.BackgroundTransparency = 0.08
+CloseButton.BorderSizePixel = 0
+CloseButton.Text = "×"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 28
+CloseButton.Font = Enum.Font.GothamMedium
+CloseButton.AutoButtonColor = true
+CloseButton.Parent = CloseGui
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(1, 0)
+CloseCorner.Parent = CloseButton
+
+local CloseStroke = Instance.new("UIStroke")
+CloseStroke.Color = Color3.fromRGB(110, 110, 125)
+CloseStroke.Transparency = 0.35
+CloseStroke.Thickness = 1
+CloseStroke.Parent = CloseButton
+
+CloseGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+
+local function CloseStarclipse()
+    if Window.ActiveTour and Window.ActiveTour.End then
+        Window.ActiveTour:End()
+    end
+    if Window.Flash and Window.Flash.Parent then
+        Window.Flash:Destroy()
+    end
+    if Window.DockFrame and Window.DockFrame.Parent then
+        Window.DockFrame:Destroy()
+    end
+    if Window.Holder and Window.Holder.Parent then
+        Window.Holder:Destroy()
+    end
+    if CloseGui and CloseGui.Parent then
+        CloseGui:Destroy()
+    end
+end
+
+CloseButton.Activated:Connect(CloseStarclipse)
+
 local Window = WindUI:Window({
     Title = "Starclipse",
     Image = ScriptImage,
@@ -1361,29 +1414,6 @@ Manage:Button({
     Content = "This finds anything. Uses Window:Search()",
     OnClick = function()
         Window:Search()
-    end,
-})
-
-Manage:Button({
-    Title = "Close Hub",
-    Content = "Destroys the hub interface and test-created objects.",
-    Icon = "lucide:x",
-    OnClick = function()
-        if Cube and Cube.Parent then
-            Cube:Destroy()
-        end
-        if Window.ActiveTour and Window.ActiveTour.End then
-            Window.ActiveTour:End()
-        end
-        if Window.Flash and Window.Flash.Parent then
-            Window.Flash:Destroy()
-        end
-        if Window.DockFrame and Window.DockFrame.Parent then
-            Window.DockFrame:Destroy()
-        end
-        if Window.Holder and Window.Holder.Parent then
-            Window.Holder:Destroy()
-        end
     end,
 })
 

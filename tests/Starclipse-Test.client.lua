@@ -1375,6 +1375,33 @@ Manage:Button({
     end,
 })
 
+local AppearanceBox = AddBox(Settings, "Appearance")
+
+AppearanceBox:Slider({
+    Title = "UI Scale",
+    Content = "Changes the overall size of the hub.",
+    Value = WindUI.Creator.UIScale,
+    Min = 0.65,
+    Max = 1.25,
+    Step = 0.05,
+    Width = UDim.new(1, 0),
+    OnChange = function(value)
+        WindUI.Creator:SetUIScale(value)
+    end,
+})
+
+AppearanceBox:Switch({
+    Title = "Three-column sections",
+    Content = "When disabled, sections use two columns.",
+    Value = false,
+    EnabledAccentColor = AccentColor,
+    EnabledIconColor = AccentForegroundColor,
+    OnSwitch = function(value)
+        ThreeColumnsEnabled = value
+        BuildColumnLayout()
+    end,
+})
+
 local WindowBox = AddBox(Settings, "Window")
 
 WindowBox:Segmented({

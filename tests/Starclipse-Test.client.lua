@@ -279,25 +279,11 @@ local BaseWindowSize = Window.Size
 local function ResizeWindowForColumns()
     local camera = workspace.CurrentCamera
     local scale = WindUI.Creator.UIScale or 1
-    local availableWidth = camera and (camera.ViewportSize.X / scale - 24) or BaseWindowSize.X * 1.5
-    local desiredWidth = BaseWindowSize.X * (ThreeColumnsEnabled and 1.5 or 1)
-    local width = math.max(280, math.min(desiredWidth, availableWidth))
+    local availableWidth = camera and (camera.ViewportSize.X / scale - 32) or BaseWindowSize.X * 1.5
+    local width = ThreeColumnsEnabled and math.min(BaseWindowSize.X * 1.5, availableWidth) or BaseWindowSize.X
     local height = BaseWindowSize.Y
 
-    Window.Size = Vector2.new(width, height)
-
-    local holder = Window.Holder
-    local transparency = holder and holder:FindFirstChild("Transparency")
-    local content = transparency and transparency:FindFirstChild("Content")
-    local background = content and content:FindFirstChild("Background")
-
-    if background then
-        background.Size = UDim2.fromOffset(width, height)
-    end
-
-    if holder and not Window.Docked then
-        holder.Position = UDim2.new(0.5, -width / 2, 0.5, -height / 2)
-    end
+    Window:SetSize(Vector2.new(width, height))
 end
 
 local function BuildColumnLayout()

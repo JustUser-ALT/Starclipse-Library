@@ -70,54 +70,46 @@ local Window = WindUI:Window({
     },
 })
 
-local CloseGui = Instance.new("ScreenGui")
-CloseGui.Name = "StarclipseCloseControl"
-CloseGui.ResetOnSpawn = false
-CloseGui.IgnoreGuiInset = false
-CloseGui.DisplayOrder = 10000
+local PreviousPlayerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local PreviousClose = PreviousPlayerGui:FindFirstChild("StarclipseCloseControl")
+if PreviousClose then
+    PreviousClose:Destroy()
+end
 
 local CloseButton = Instance.new("TextButton")
-CloseButton.Name = "CloseHub"
+CloseButton.Name = "StarclipseCloseHub"
 CloseButton.AnchorPoint = Vector2.new(1, 0)
-CloseButton.Position = UDim2.new(1, -12, 0, 72)
-CloseButton.Size = UDim2.fromOffset(38, 38)
-CloseButton.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
-CloseButton.BackgroundTransparency = 0.08
+CloseButton.Position = UDim2.new(1, -14, 0, 14)
+CloseButton.Size = UDim2.fromOffset(42, 42)
+CloseButton.BackgroundColor3 = Color3.fromRGB(220, 42, 55)
+CloseButton.BackgroundTransparency = 0
 CloseButton.BorderSizePixel = 0
 CloseButton.Text = "×"
 CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-CloseButton.TextSize = 28
-CloseButton.Font = Enum.Font.GothamMedium
+CloseButton.TextSize = 30
+CloseButton.Font = Enum.Font.GothamBold
 CloseButton.AutoButtonColor = true
-CloseButton.Parent = CloseGui
+CloseButton.ZIndex = 1000000
+CloseButton.Parent = WindUI.ScreenGui
 
 local CloseCorner = Instance.new("UICorner")
 CloseCorner.CornerRadius = UDim.new(1, 0)
 CloseCorner.Parent = CloseButton
 
 local CloseStroke = Instance.new("UIStroke")
-CloseStroke.Color = Color3.fromRGB(110, 110, 125)
-CloseStroke.Transparency = 0.35
-CloseStroke.Thickness = 1
+CloseStroke.Color = Color3.fromRGB(255, 110, 120)
+CloseStroke.Transparency = 0.05
+CloseStroke.Thickness = 1.5
 CloseStroke.Parent = CloseButton
-
-CloseGui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 
 local function CloseStarclipse()
     if Window.ActiveTour and Window.ActiveTour.End then
         Window.ActiveTour:End()
     end
-    if Window.Flash and Window.Flash.Parent then
-        Window.Flash:Destroy()
-    end
-    if Window.DockFrame and Window.DockFrame.Parent then
-        Window.DockFrame:Destroy()
-    end
-    if Window.Holder and Window.Holder.Parent then
+    if WindUI.ScreenGui and WindUI.ScreenGui.Parent then
+        WindUI.ScreenGui:Destroy()
+    elseif Window.Holder and Window.Holder.Parent then
         Window.Holder:Destroy()
-    end
-    if CloseGui and CloseGui.Parent then
-        CloseGui:Destroy()
     end
 end
 

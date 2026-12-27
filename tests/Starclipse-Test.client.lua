@@ -183,153 +183,103 @@ local Data = AddTab("Data", "Graph and Table.", "solar:chart-bold-duotone", "New
 local Settings = AddTab("Settings", "Favorites, presets, keys and themes.", "solar:settings-bold")
 local Premium = AddTab("Premium", "Lock with a key.", "solar:lock-bold", "Pro")
 
-local TwoColumnOk, TwoColumnError = pcall(function()
-    local TwoColumnRow, TwoColumnElements = Starclipse.Layout.CreateColumns(Layout, 2, {
-        Gap = 10,
-        Columns = {
+local ThreeColumnsEnabled = false
+local ColumnsRow
+
+local ColumnDefinitions = {
+    {
+        Title = "Movement",
+        Elements = {
             {
-                Title = "Movement",
-                Elements = {
-                    {
-                        Type = "Paragraph",
-                        Properties = {
-                            Title = "Character movement",
-                            Content = "Movement options and speed controls.",
-                            Icon = "solar:running-bold",
-                        },
-                    },
-                    {
-                        Type = "Switch",
-                        Properties = {
-                            Title = "Auto Run",
-                            Content = "Enable automatic running.",
-                            Value = false,
-                            OnSwitch = function(value)
-                                print("Auto Run:", value)
-                            end,
-                        },
-                    },
+                Type = "Paragraph",
+                Properties = {
+                    Title = "Character movement",
+                    Content = "Movement options and speed controls.",
+                    Icon = "solar:running-bold",
                 },
             },
             {
-                Title = "Combat",
-                Elements = {
-                    {
-                        Type = "Paragraph",
-                        Properties = {
-                            Title = "Combat settings",
-                            Content = "Combat-related actions and options.",
-                            Icon = "solar:shield-bold",
-                        },
-                    },
-                    {
-                        Type = "Button",
-                        Properties = {
-                            Title = "Test Action",
-                            Content = "Run a sample action.",
-                            OnClick = function()
-                                Notify("Combat", "The action was triggered.")
-                            end,
-                        },
-                    },
+                Type = "Switch",
+                Properties = {
+                    Title = "Auto Run",
+                    Content = "Enable automatic running.",
+                    Value = false,
+                    OnSwitch = function(value)
+                        print("Auto Run:", value)
+                    end,
                 },
             },
         },
-    })
-end)
-
-local ThreeColumnOk, ThreeColumnError = pcall(function()
-    
-    
-    local ThreeColumnRow, ThreeColumnElements = Starclipse.Layout.CreateColumns(Layout, 3, {
-        Gap = 8,
-        Columns = {
+    },
+    {
+        Title = "Combat",
+        Elements = {
             {
-                Title = "Player",
-                Elements = {
-                    {
-                        Type = "Paragraph",
-                        Properties = {
-                            Title = "Player options",
-                            Content = "Character settings.",
-                            Icon = "solar:user-bold",
-                        },
-                    },
-                    {
-                        Type = "Switch",
-                        Properties = {
-                            Title = "Enabled",
-                            Value = false,
-                            OnSwitch = function(value)
-                                print("Player enabled:", value)
-                            end,
-                        },
-                    },
+                Type = "Paragraph",
+                Properties = {
+                    Title = "Combat settings",
+                    Content = "Combat-related settings and options.",
+                    Icon = "solar:shield-bold",
                 },
             },
             {
-                Title = "World",
-                Elements = {
-                    {
-                        Type = "Paragraph",
-                        Properties = {
-                            Title = "World options",
-                            Content = "Environment settings.",
-                            Icon = "solar:planet-bold",
-                        },
-                    },
-                    {
-                        Type = "Button",
-                        Properties = {
-                            Title = "Refresh",
-                            OnClick = function()
-                                Notify("World", "World options refreshed.")
-                            end,
-                        },
-                    },
-                },
-            },
-            {
-                Title = "Utility",
-                Elements = {
-                    {
-                        Type = "Paragraph",
-                        Properties = {
-                            Title = "Utility tools",
-                            Content = "Small helper controls.",
-                            Icon = "solar:widget-5-bold",
-                        },
-                    },
-                    {
-                        Type = "Slider",
-                        Properties = {
-                            Title = "Amount",
-                            Value = 50,
-                            Min = 0,
-                            Max = 100,
-                            Step = 1,
-                            OnChange = function(value)
-                                print("Utility amount:", value)
-                            end,
-                        },
-                    },
+                Type = "Button",
+                Properties = {
+                    Title = "Test Action",
+                    Content = "Run a sample action.",
+                    OnClick = function()
+                        Notify("Combat", "The action was triggered.")
+                    end,
                 },
             },
         },
-    })
-end)
+    },
+    {
+        Title = "Utility",
+        Elements = {
+            {
+                Type = "Paragraph",
+                Properties = {
+                    Title = "Utility tools",
+                    Content = "Small helper tools.",
+                    Icon = "solar:widget-5-bold",
+                },
+            },
+            {
+                Type = "Slider",
+                Properties = {
+                    Title = "Amount",
+                    Value = 50,
+                    Min = 0,
+                    Max = 100,
+                    Step = 1,
+                    OnChange = function(value)
+                        print("Utility amount:", value)
+                    end,
+                },
+            },
+        },
+    },
+}
 
-if not TwoColumnOk or not ThreeColumnOk then
-    local Errors = {}
-    if not TwoColumnOk then
-        table.insert(Errors, "2-column layout: " .. tostring(TwoColumnError))
+local function BuildColumnLayout()
+    if ColumnsRow and ColumnsRow.Holder and ColumnsRow.Holder.Parent then
+        ColumnsRow.Holder:Destroy()
     end
-    if not ThreeColumnOk then
-        table.insert(Errors, "3-column layout: " .. tostring(ThreeColumnError))
+
+    local ok, result = pcall(function()
+        ColumnsRow = Starclipse.Layout.CreateColumns(Layout, ThreeColumnsEnabled and 3 or 2, {
+            Gap = 10,
+            Columns = ColumnDefinitions,
+        })
+    end)
+
+    if not ok then
+        Notify("Layout initialization failed", tostring(result), "solar:danger-triangle-bold")
     end
-    Notify("Layout initialization failed", table.concat(Errors, "\n"), "solar:danger-triangle-bold")
 end
 
+BuildColumnLayout()
 
 local StarclipsePanel = Starclipse.Status.CreatePanel(Status, {
     Title = "Starclipse Status",

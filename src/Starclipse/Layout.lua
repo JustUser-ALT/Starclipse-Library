@@ -8,12 +8,13 @@ function Layout.CreateColumns(parent, count, options)
         error("CreateColumns supports exactly 2 or 3 columns", 2)
     end
 
-    if type(parent) ~= "table" or type(parent.HStack) ~= "function" then
+    if type(parent) ~= "table" or type(parent.Group) ~= "function" then
         error("CreateColumns expects a WindUI tab or container", 2)
     end
 
-    local row = parent:HStack({
-        ListPadding = options.Gap or 8,
+    local row = parent:Group({
+        Box = false,
+        Direction = "Horizontal",
     })
 
     local columns = {}

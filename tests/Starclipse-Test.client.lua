@@ -131,66 +131,130 @@ local Settings = AddTab("Settings", "Favorites, presets, keys and themes.", "sol
 local Premium = AddTab("Premium", "Lock with a key.", "solar:lock-bold", "Pro")
 
 local TwoColumnRow, TwoColumnElements = Starclipse.Layout.CreateColumns(Layout, 2, {
+    Gap = 10,
     Columns = {
         {
-            Type = "Switch",
-            Properties = {
-                Title = "Two Column Switch",
-                Content = "First column control",
-                Value = false,
-                OnSwitch = function(value)
-                    print("Two Column Switch:", value)
-                end,
+            Title = "Movement",
+            Elements = {
+                {
+                    Type = "Paragraph",
+                    Properties = {
+                        Title = "Character movement",
+                        Content = "Movement options and speed controls.",
+                        Icon = "solar:running-bold",
+                    },
+                },
+                {
+                    Type = "Switch",
+                    Properties = {
+                        Title = "Auto Run",
+                        Content = "Enable automatic running.",
+                        Value = false,
+                        OnSwitch = function(value)
+                            print("Auto Run:", value)
+                        end,
+                    },
+                },
             },
         },
         {
-            Type = "Button",
-            Properties = {
-                Title = "Two Column Button",
-                Content = "Second column control",
-                OnClick = function()
-                    Notify("Two Column Button", "The second column is interactive.")
-                end,
+            Title = "Combat",
+            Elements = {
+                {
+                    Type = "Paragraph",
+                    Properties = {
+                        Title = "Combat settings",
+                        Content = "Combat-related actions and options.",
+                        Icon = "solar:shield-bold",
+                    },
+                },
+                {
+                    Type = "Button",
+                    Properties = {
+                        Title = "Test Action",
+                        Content = "Run a sample action.",
+                        OnClick = function()
+                            Notify("Combat", "The action was triggered.")
+                        end,
+                    },
+                },
             },
         },
     },
 })
 
 local ThreeColumnRow, ThreeColumnElements = Starclipse.Layout.CreateColumns(Layout, 3, {
+    Gap = 8,
     Columns = {
         {
-            Type = "Switch",
-            Properties = {
-                Title = "Column One",
-                Content = "Switch control",
-                Value = false,
-                OnSwitch = function(value)
-                    print("Column One Switch:", value)
-                end,
+            Title = "Player",
+            Elements = {
+                {
+                    Type = "Paragraph",
+                    Properties = {
+                        Title = "Player options",
+                        Content = "Character settings.",
+                        Icon = "solar:user-bold",
+                    },
+                },
+                {
+                    Type = "Switch",
+                    Properties = {
+                        Title = "Enabled",
+                        Value = false,
+                        OnSwitch = function(value)
+                            print("Player enabled:", value)
+                        end,
+                    },
+                },
             },
         },
         {
-            Type = "Button",
-            Properties = {
-                Title = "Column Two",
-                Content = "Button control",
-                OnClick = function()
-                    Notify("Three Columns", "The middle column button works.")
-                end,
+            Title = "World",
+            Elements = {
+                {
+                    Type = "Paragraph",
+                    Properties = {
+                        Title = "World options",
+                        Content = "Environment settings.",
+                        Icon = "solar:planet-bold",
+                    },
+                },
+                {
+                    Type = "Button",
+                    Properties = {
+                        Title = "Refresh",
+                        OnClick = function()
+                            Notify("World", "World options refreshed.")
+                        end,
+                    },
+                },
             },
         },
         {
-            Type = "Slider",
-            Properties = {
-                Title = "Column Three",
-                Content = "Slider control",
-                Value = 50,
-                Min = 0,
-                Max = 100,
-                Step = 1,
-                OnChange = function(value)
-                    print("Column Three Slider:", value)
-                end,
+            Title = "Utility",
+            Elements = {
+                {
+                    Type = "Paragraph",
+                    Properties = {
+                        Title = "Utility tools",
+                        Content = "Small helper controls.",
+                        Icon = "solar:widget-5-bold",
+                    },
+                },
+                {
+                    Type = "Slider",
+                    Properties = {
+                        Title = "Amount",
+                        Value = 50,
+                        Min = 0,
+                        Max = 100,
+                        Step = 1,
+                        OnChange = function(value)
+                            print("Utility amount:", value)
+                        end,
+                    },
+                },
             },
         },
     },

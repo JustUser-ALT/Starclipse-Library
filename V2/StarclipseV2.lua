@@ -1,11 +1,3 @@
---[[
-    Starclipse v2 — standalone UI library (PC + телефон)
-    Иконки Lucide вшиты по ID, внешние загрузки не нужны.
-
-    Всё, что ниже строки "ДЕМО", можно удалить и писать своё.
-    Подсказка: удерживай кнопку или тогл, чтобы вынести её на экран «спутником».
-]]
-
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
